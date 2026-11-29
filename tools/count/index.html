@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuenta regresiva para xat · xHaz Tools</title>
+<meta name="description" content="Genera el código del power Count de xat: cuenta regresiva en días, horas, minutos o segundos, con colores.">
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button,.units button{font:inherit;font-size:14px;color:#cfd3f5;background:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);padding:9px 10px;cursor:pointer;text-align:left;line-height:1.25}
+.seg button small,.units button small{display:block;font-size:11px;color:var(--mute)}
+.seg [aria-pressed="true"],.units [aria-pressed="true"]{border-color:var(--blue);background:#1f2a5c;color:#fff}
+.units{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.units button{text-align:center;padding:8px 1px;font-size:12.5px;min-width:0}
+.units button:disabled{opacity:.4;cursor:not-allowed}
+.ev{display:flex;flex-wrap:wrap;gap:6px}
+.ev .chip small{color:var(--mute);margin-left:4px}
+.ev .chip:disabled{opacity:.45;cursor:not-allowed}
+.ev .chip[aria-pressed="true"]{border-color:var(--blue);background:#1f2a5c;color:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=date],input[type=time]{width:100%;font:inherit;font-size:14px;color:var(--text);background:var(--ink);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;color-scheme:dark}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{width:28px;height:28px;border-radius:9px;border:1px solid var(--line);cursor:pointer;padding:0;font:700 12px/1 system-ui;display:grid;place-items:center}
+.sw button[aria-pressed="true"]{outline:2px solid #fff;outline-offset:1px}
+/* vista previa */
+.big{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 10px}
+.tile{--bg:#20263f;--fg:#ffffff;display:inline-grid;place-items:center;min-width:1.7em;height:1.35em;padding:0 .18em;border-radius:.22em;background:var(--bg);color:var(--fg);font:800 1em/1 "Outfit",system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:inset 0 -.06em 0 rgba(0,0,0,.25),0 .05em .2em rgba(0,0,0,.25);vertical-align:-.28em}
+.big .tile{font-size:88px}
+.left{color:var(--mute);font-size:14px;text-align:center}
+.left b{color:var(--text)}
+.chat{width:100%;max-width:560px;background:#eceff7;color:#20253a;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.chat .m{display:flex;gap:10px;align-items:flex-start;line-height:1.35}
+.chat .m i{width:30px;height:30px;border-radius:6px;flex:none;background:linear-gradient(135deg,#7fa2ff,#3f4fd8)}
+.chat .m b{display:block;font-weight:700;color:#e854af}
+.chat .tile{font-size:18px}
+.warn{color:var(--peach);font-size:14px}
+.tpl{display:flex;flex-direction:column;gap:8px}
+.tpl .codebox code{white-space:normal}
+</style>
+</head>
+<body>
+<header class="top"></header>
+<main>
+  <div class="head">
+    <h1 data-en="Countdown">Cuenta regresiva</h1>
+    <p data-en="Make the code for xat's Count power: a little counter that goes down by itself in chat until the day you pick.">Crea el código del power Count de xat: un contador que baja solo en el chat hasta el día que elijas.</p>
+  </div>
+
+  <div class="work">
+    <aside class="controls" aria-label="Opciones">
+      <div class="group">
+        <span class="gt" data-en="What do you want?">¿Qué quieres?</span>
+        <div class="seg" id="mode">
+          <button type="button" data-m="date" aria-pressed="true"><span data-en="Count down">Contar hacia una fecha</span><small data-en="Goes down by itself">Baja solo</small></button>
+          <button type="button" data-m="fixed" aria-pressed="false"><span data-en="Fixed number">Número fijo</span><small data-en="Always shows the same">Siempre igual</small></button>
+        </div>
+      </div>
+
+      <div id="dateOpts">
+        <div class="group">
+          <span class="gt" data-en="Quick dates">Fechas rápidas</span>
+          <div class="ev" id="events"></div>
+          <p class="hint" data-en="xat can only count up to 99 days ahead.">xat solo cuenta hasta 99 días adelante.</p>
+        </div>
+        <div class="group" style="margin-top:16px">
+          <span class="gt" data-en="Or pick your date">O elige tu fecha</span>
+          <div class="row2">
+            <label class="f"><span data-en="Day">Día</span><input type="date" id="date"></label>
+            <label class="f"><span data-en="Time (optional)">Hora (opcional)</span><input type="time" id="time" step="1"></label>
+          </div>
+          <label class="f"><span data-en="What is it for?">¿Para qué es?</span><input type="text" id="what" maxlength="40" placeholder="Ej: mi cumpleaños" data-en-ph="E.g. my birthday"></label>
+        </div>
+        <div class="group" style="margin-top:16px">
+          <span class="gt" data-en="Count in">Contar en</span>
+          <div class="units" id="units"></div>
+          <p class="hint" id="unithint"></p>
+        </div>
+      </div>
+
+      <div class="group" id="fixedOpts" hidden>
+        <label class="f"><span data-en="Number (0 to 99)">Número (de 0 a 99)</span><input type="number" id="fixed" min="0" max="99" value="7"></label>
+      </div>
+
+      <div class="group" data-adv>
+        <span class="gt" data-en="Colors">Colores</span>
+        <div class="sw" id="sw"></div>
+        <div class="row" style="justify-content:flex-start;gap:12px">
+          <label class="f" style="flex:none"><span data-en="Background">Fondo</span><input type="color" id="bg" value="#20263f"></label>
+          <label class="f" style="flex:none"><span data-en="Numbers">Números</span><input type="color" id="fg" value="#ffffff"></label>
+        </div>
+        <p class="hint" data-en="The first option leaves xat's normal colors.">La primera opción deja los colores normales de xat.</p>
+      </div>
+    </aside>
+
+    <section class="stage" aria-label="Vista previa">
+      <div class="frame">
+        <div class="big">
+          <span class="tile" id="bigTile">00</span>
+          <p class="left" id="left"></p>
+          <div class="chat" aria-hidden="true">
+            <div class="m"><i></i><div><b>xHaz</b><span id="msg"></span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="note">
+        <span class="gt" style="display:block;margin-bottom:8px" data-en="Your code">Tu código</span>
+        <div class="codebox"><code id="code"></code><button class="btn" id="copy" data-en="Copy">Copiar</button></div>
+        <p class="warn" id="warn" hidden></p>
+      </div>
+      <div class="note tpl" id="tpls">
+        <span class="gt" data-en="Ready-made messages">Mensajes listos</span>
+      </div>
+      <div class="note">
+        <b style="color:var(--text)" data-en="Good to know">Bueno saber</b>
+        <ul style="margin:8px 0 0 18px;display:flex;flex-direction:column;gap:4px">
+          <li data-en="You need the Count power. Paste the code in chat like any smiley.">Necesitas el power Count. Pega el código en el chat como cualquier smiley.</li>
+          <li data-en="Each person sees the time left according to their own computer clock, so someone in another country may see a slightly different number.">Cada persona ve lo que falta según la hora de su propia computadora: alguien de otro país puede ver un número un poco distinto.</li>
+          <li data-en="It counts full units: if 1 day and 20 hours are left, it shows 1 day.">Cuenta unidades completas: si falta 1 día y 20 horas, muestra 1 día.</li>
+          <li data-en="The preview is approximate; xat draws the counter with its own style.">La vista previa es aproximada: xat dibuja el contador con su propio estilo.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="foot"></footer>
+
+<script type="module">
+import { shell, L, copy } from '../assets/core.js';
+shell('count');
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const DAY = 864e5;
+const UNITS = [
+  ['d', ['Días', 'Days'], ['días', 'days'], ['día', 'day'], DAY],
+  ['h', ['Horas', 'Hours'], ['horas', 'hours'], ['hora', 'hour'], 36e5],
+  ['m', ['Minutos', 'Minutes'], ['minutos', 'minutes'], ['minuto', 'minute'], 6e4],
+  ['s', ['Segundos', 'Seconds'], ['segundos', 'seconds'], ['segundo', 'second'], 1e3],
+];
+// fechas que se repiten cada año (mes, día)
+const EVENTS = [
+  ['navidad', ['Navidad', 'Christmas'], 12, 25],
+  ['anio', ['Año Nuevo', 'New Year'], 1, 1],
+  ['valentin', ['San Valentín', "Valentine's Day"], 2, 14],
+  ['halloween', ['Halloween', 'Halloween'], 10, 31],
+];
+const SWATCH = [[null, null], ['#20263f', '#ffffff'], ['#000000', '#ff2e63'], ['#cfffea', '#008000'], ['#ff5ca8', '#ffffff'], ['#ffe897', '#5a3a00'], ['#c8102e', '#ffffff'], ['#08d9d6', '#050507']];
+
+const S = { mode: 'date', unit: 'auto', ev: 'navidad', sw: 0 };
+
+function nextDate(m, d) {
+  const now = new Date(), y = now.getFullYear();
+  let t = new Date(y, m - 1, d);
+  if (t <= now) t = new Date(y + 1, m - 1, d);
+  return t;
+}
+const toInput = t => `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+
+// chips de fechas rápidas
+$('events').innerHTML = EVENTS.map(([k, n, m, d]) => {
+  const t = nextDate(m, d), days = Math.floor((t - new Date()) / DAY), far = days > 99;
+  return `<button type="button" class="chip" data-ev="${k}" ${far ? 'disabled' : ''} aria-pressed="${k === S.ev}">${L(...n)}<small>${far ? L('en ' + days + ' días', 'in ' + days + ' days') : L('faltan ' + days + ' días', days + ' days left')}</small></button>`;
+}).join('');
+function pickEvent(k) {
+  const e = EVENTS.find(x => x[0] === k); if (!e) return;
+  S.ev = k; $('date').value = toInput(nextDate(e[2], e[3])); $('time').value = ''; $('what').value = L(...e[1]);
+  document.querySelectorAll('#events .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.ev === k));
+}
+$('events').onclick = e => { const b = e.target.closest('.chip'); if (b && !b.disabled) { pickEvent(b.dataset.ev); render(); } };
+pickEvent('navidad');
+for (const id of ['date', 'time', 'what']) $(id).addEventListener('input', () => {
+  if (id !== 'what') { S.ev = null; document.querySelectorAll('#events .chip').forEach(c => c.setAttribute('aria-pressed', 'false')); }
+  render();
+});
+
+$('mode').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.mode = b.dataset.m;
+  document.querySelectorAll('#mode button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('dateOpts').hidden = S.mode !== 'date'; $('fixedOpts').hidden = S.mode !== 'fixed';
+  render();
+};
+$('fixed').addEventListener('input', render);
+
+$('units').innerHTML = `<button type="button" data-u="auto" aria-pressed="true">${L('Auto', 'Auto')}</button>` + UNITS.map(([k, n]) => `<button type="button" data-u="${k}" aria-pressed="false">${L(...n)}</button>`).join('');
+$('units').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { S.unit = b.dataset.u; render(); } };
+
+$('sw').innerHTML = SWATCH.map(([b, f], i) => b
+  ? `<button type="button" data-i="${i}" style="background:${b};color:${f}" aria-label="${b} / ${f}" aria-pressed="${i === S.sw}">7</button>`
+  : `<button type="button" data-i="0" style="background:var(--ink);color:var(--mute)" aria-label="${L('Colores normales de xat', 'Normal xat colors')}" title="${L('Colores normales de xat', 'Normal xat colors')}" aria-pressed="true">–</button>`).join('');
+$('sw').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.sw = +b.dataset.i; const [bg, fg] = SWATCH[S.sw];
+  if (bg) { $('bg').value = bg; $('fg').value = fg; }
+  render();
+};
+for (const id of ['bg', 'fg']) $(id).addEventListener('input', () => { if (!S.sw) S.sw = -1; render(); });
+
+function target() {
+  const v = $('date').value; if (!v) return null;
+  const [y, m, d] = v.split('-').map(Number);
+  const [hh, mi, ss] = ($('time').value || '00:00:00').split(':').map(Number);
+  return { t: new Date(y, m - 1, d, hh || 0, mi || 0, ss || 0), y, m, d, hh: hh || 0, mi: mi || 0, ss: ss || 0, hasTime: !!$('time').value };
+}
+
+let current = { code: '', value: 0, unit: 'd' }, lastTpl = '';
+function render() {
+  const colors = S.sw !== 0;
+  const bg = $('bg').value, fg = $('fg').value;
+  const tail = colors ? `#${bg.slice(1)}#${fg.slice(1)}` : '';
+  let code, value = 0, unitWord = '', warn = '';
+  if (S.mode === 'fixed') {
+    const n = Math.max(0, Math.min(99, Math.round(+$('fixed').value || 0)));
+    code = `(count#f/${n}${tail})`; value = n;
+    $('left').textContent = L('Siempre muestra este número.', 'Always shows this number.');
+  } else {
+    const T = target();
+    if (!T) { code = ''; warn = L('Elige un día.', 'Pick a day.'); }
+    else {
+      const ms = T.t - new Date();
+      const vals = Object.fromEntries(UNITS.map(([k, , , , u]) => [k, Math.max(0, Math.floor(ms / u))]));
+      // auto: la unidad más pequeña que quepa en 2 cifras, para que se mueva más
+      const fits = UNITS.filter(([k]) => vals[k] <= 99).map(([k]) => k);
+      const auto = fits.length ? fits[fits.length - 1] : 'd';
+      document.querySelectorAll('#units button').forEach(b => {
+        const u = b.dataset.u; b.disabled = u !== 'auto' && vals[u] > 99;
+        b.title = b.disabled ? L('Pasaría de 99', 'Would go over 99') : '';
+      });
+      if (S.unit !== 'auto' && vals[S.unit] > 99) S.unit = 'auto';
+      document.querySelectorAll('#units button').forEach(b => b.setAttribute('aria-pressed', b.dataset.u === S.unit));
+      const unit = S.unit === 'auto' ? auto : S.unit;
+      value = vals[unit];
+      const U = UNITS.find(x => x[0] === unit);
+      unitWord = L(...(value === 1 ? U[3] : U[2]));
+      const date = `${pad(T.m)}/${pad(T.d)}/${pad(T.y % 100)}`;
+      const withTime = T.hasTime || unit !== 'd';
+      code = `(count#${unit}/${date}${withTime ? `/${pad(T.hh)}/${pad(T.mi)}/${pad(T.ss)}` : ''}${tail})`;
+      if (ms <= 0) warn = L('Esa fecha ya pasó: el contador mostraría 0.', 'That date has passed: the counter would show 0.');
+      else if (vals.d > 99) warn = L('Faltan más de 99 días: xat no deja contar tan lejos. Elige una fecha más cercana.', 'More than 99 days left: xat cannot count that far. Pick a closer date.');
+      $('unithint').textContent = S.unit === 'auto' ? L(`Auto eligió ${U[2][0]}: la unidad más chica que cabe en 2 cifras.`, `Auto picked ${U[2][1]}: the smallest unit that fits in 2 digits.`) : '';
+      const dd = Math.floor(ms / DAY), hh = Math.floor(ms % DAY / 36e5), mm = Math.floor(ms % 36e5 / 6e4);
+      $('left').innerHTML = ms > 0 ? L(`Faltan <b>${dd} días, ${hh} h y ${mm} min</b> para ${esc($('what').value || 'tu fecha')}.`, `<b>${dd} days, ${hh} h and ${mm} min</b> left until ${esc($('what').value || 'your date')}.`) : '';
+    }
+  }
+  current = { code, value };
+  $('code').textContent = code || '—';
+  $('warn').hidden = !warn; $('warn').textContent = warn;
+  for (const t of document.querySelectorAll('.tile')) {
+    t.textContent = pad(Math.min(99, value));
+    t.style.setProperty('--bg', colors ? bg : '#20263f'); t.style.setProperty('--fg', colors ? fg : '#ffffff');
+  }
+  // mensaje de ejemplo y plantillas
+  const what = $('what').value.trim() || L('mi fecha', 'my date');
+  const tpls = S.mode === 'fixed'
+    ? [L(`Puesto número ${code}`, `Number ${code}`), L(`Faltan ${code} días`, `${code} days left`)]
+    : [L(`Faltan ${code} ${unitWord} para ${what}`, `${code} ${unitWord} until ${what}`), L(`${what}: ${code} ${unitWord}`, `${what}: ${code} ${unitWord}`), L(`Cuenta regresiva para ${what} ${code}`, `Countdown to ${what} ${code}`)];
+  const key = tpls.join('|');
+  if (key !== lastTpl) { lastTpl = key; $('tpls').querySelectorAll('.codebox').forEach(x => x.remove()); if (code) tpls.forEach(tx => {
+    const box = document.createElement('div'); box.className = 'codebox';
+    box.innerHTML = '<code></code><button class="btn ghost" type="button"></button>';
+    box.querySelector('code').textContent = tx; box.querySelector('button').textContent = L('Copiar', 'Copy');
+    box.querySelector('button').onclick = () => copy(tx);
+    $('tpls').appendChild(box);
+  }); }
+  $('tpls').hidden = !code;
+  const msg = $('msg'); msg.textContent = '';
+  if (code) {
+    const parts = tpls[0].split(code);
+    msg.append(parts[0]); const tile = document.createElement('span'); tile.className = 'tile';
+    tile.textContent = pad(Math.min(99, value)); tile.style.setProperty('--bg', colors ? bg : '#20263f'); tile.style.setProperty('--fg', colors ? fg : '#ffffff');
+    msg.append(tile, parts[1] || '');
+  }
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('copy').onclick = () => current.code && copy(current.code);
+render();
+setInterval(() => { if (S.mode === 'date') render(); }, 1000);
+</script>
+</body>
+</html>

@@ -6,32 +6,44 @@ document.documentElement.lang = EN ? 'en' : 'es';
 
 const ROOT = new URL('../', import.meta.url).href; // .../tools/
 
+// how: los 3 pasos que se muestran debajo del título de cada herramienta
 export const TOOLS = [
   { g: ['Crear', 'Create'], items: [
-    { id: 'fondos', es: 'Creador de fondos', en: 'Background maker', ready: true },
-    { id: 'disenos', es: 'Fondos con título', en: 'Backgrounds with a title', ready: true },
-    { id: 'texto', es: 'Texto animado 2D/3D', en: '2D/3D animated text', ready: true },
-    { id: 'avatar', es: 'Avatar con forma y marco', en: 'Avatar with shape and frame', ready: true },
+    { id: 'fondos', es: 'Fondos animados', en: 'Animated backgrounds', ready: true,
+      how: [['Elige dónde va', 'Pick where it goes'], ['Elige un estilo y colores', 'Pick a style and colors'], ['Descarga PNG o GIF', 'Download PNG or GIF']] },
+    { id: 'disenos', es: 'Fondos con título', en: 'Backgrounds with a title', ready: true,
+      how: [['Elige escena', 'Pick a scene'], ['Escribe tu título', 'Type your title'], ['Descarga y súbelo', 'Download and upload it']] },
+    { id: 'texto', es: 'Texto animado 2D/3D', en: '2D/3D animated text', ready: true,
+      how: [['Escribe tu nombre', 'Type your name'], ['Elige un movimiento', 'Pick a motion'], ['Crea el GIF', 'Make the GIF']] },
+    { id: 'avatar', es: 'Avatar con forma y marco', en: 'Avatar with shape and frame', ready: true,
+      how: [['Sube tu foto', 'Upload your photo'], ['Elige forma y marco', 'Pick shape and frame'], ['Descarga', 'Download']] },
   ] },
   { g: ['Tu perfil', 'Your profile'], items: [
-    { id: 'nombre', es: 'Nombre y status', en: 'Name and status', ready: true },
-    { id: 'letras', es: 'Letras para nick', en: 'Letters for your nick', ready: true },
-    { id: 'pawns', es: 'Pawns, hats y smileys', en: 'Pawns, hats and smileys', ready: true },
-    { id: 'combos', es: 'Smileys combinados', en: 'Combined smileys', ready: true },
-    { id: 'space', es: 'Generador de xatspace', en: 'xatspace generator', ready: true },
-  ] },
-  { g: ['xat en vivo', 'Live xat'], items: [
-    { id: 'precios', es: 'Precios fairtrade', en: 'Fairtrade prices', ready: true },
-    { id: 'trade', href: 'precios/?tab=trade', es: 'Trade justo', en: 'Fair trade', ready: true },
-    { id: 'historial', es: 'Historial de precios', en: 'Price history' },
-    { id: 'rareza', es: 'Índice de rareza', en: 'Rarity index' },
-    { id: 'pawnworld', es: 'Pawn World', en: 'Pawn World' },
+    { id: 'space', es: 'Generador de xatspace', en: 'xatspace generator', ready: true,
+      how: [['Elige un look', 'Pick a look'], ['Pon tus datos, fotos y música', 'Add your info, photos and music'], ['Copia el link', 'Copy the link']] },
+    { id: 'nombre', es: 'Nombre y status', en: 'Name and status', ready: true,
+      how: [['Escribe tu nombre', 'Type your name'], ['Elige el efecto', 'Pick the effect'], ['Copia el código', 'Copy the code']] },
+    { id: 'letras', es: 'Letras para nick', en: 'Letters for your nick', ready: true,
+      how: [['Escribe tu nick', 'Type your nick'], ['Toca un estilo', 'Tap a style'], ['Pégalo en xat', 'Paste it on xat']] },
+    { id: 'pawns', es: 'Pawns, hats y smileys', en: 'Pawns, hats and smileys', ready: true,
+      how: [['Busca un pawn o hat', 'Find a pawn or hat'], ['Pruébalo con tu nombre', 'Try it with your name'], ['Copia el código', 'Copy the code']] },
+    { id: 'combos', es: 'Smileys combinados', en: 'Combined smileys', ready: true,
+      how: [['Busca o toca uno', 'Search or tap one'], ['Mira qué powers usa', 'See which powers it uses'], ['Copia el código', 'Copy the code']] },
   ] },
   { g: ['Tu sala', 'Your room'], items: [
+    { id: 'outer', es: 'Outer con nieve', en: 'Outer with snow', ready: true },
+    { id: 'repros', es: 'Repros para tu sala', en: 'Players for your room', ready: true,
+      how: [['Pega el link de tu radio', 'Paste your radio link'], ['Elige un diseño', 'Pick a design'], ['Descarga el archivo', 'Download the file']] },
     { id: 'radio', es: 'Radio gratis', en: 'Free radio', ready: true },
-    { id: 'repros', es: 'Repros para tu sala', en: 'Players for your room', ready: true },
-    { id: 'count', es: 'Cuenta regresiva', en: 'Countdown' },
+    { id: 'count', es: 'Cuenta regresiva', en: 'Countdown', ready: true,
+      how: [['Elige la fecha', 'Pick the date'], ['Elige días, horas o minutos', 'Pick days, hours or minutes'], ['Copia el código', 'Copy the code']] },
     { href: '../frames/', es: 'Colección de xatframes', en: 'xatframes collection', ready: true },
+  ] },
+  { g: ['Powers y ayuda', 'Powers and help'], items: [
+    { id: 'precios', es: 'Precios fairtrade', en: 'Fairtrade prices', ready: true },
+    { id: 'trade', href: 'precios/?tab=trade', es: 'Trade justo', en: 'Fair trade', ready: true },
+    { id: 'tickets', es: 'Guía de tickets', en: 'Ticket guide', ready: true },
+    { id: 'arcade', es: 'Arcade', en: 'Arcade', ready: true },
   ] },
 ];
 
@@ -47,7 +59,7 @@ export function shell(current) {
   if (top) {
     const nav = TOOLS.map(sec => {
       const here = sec.items.some(t => t.id === current);
-      const links = sec.items.map(t => {
+      const links = sec.items.filter(t => t.ready).map(t => {
         const href = t.href ? ROOT + t.href : ROOT + t.id + '/';
         const cur = t.id === current ? ' aria-current="page"' : '';
         return t.ready
@@ -68,8 +80,52 @@ export function shell(current) {
   }
   const foot = document.querySelector('footer.foot');
   if (foot) foot.innerHTML = `<span>${L('Hecho por xHaz para la comunidad de xat. No es una página oficial de xat.', 'Made by xHaz for the xat community. Not an official xat page.')}</span><span>${L('Sin cookies ni registro. Todo se crea en tu navegador.', 'No cookies, no sign-up. Everything is made in your browser.')}</span>`;
+  steps(current);
+  advanced();
   translate(document);
   if (!document.querySelector('.toast')) document.body.insertAdjacentHTML('beforeend', '<div class="toast" role="status" aria-live="polite"></div>');
+}
+
+// Tres pasos cortos debajo del título, para saber qué hacer sin leer todo
+function steps(current) {
+  const t = TOOLS.flatMap(sec => sec.items).find(x => x.id === current);
+  const head = document.querySelector('main .head');
+  if (!t?.how || !head || head.querySelector('.how')) return;
+  head.insertAdjacentHTML('beforeend', `<ol class="how">${t.how.map(([es, en]) => `<li>${L(es, en)}</li>`).join('')}</ol>`);
+}
+
+// Lo básico queda a la vista; los grupos marcados con data-adv se juntan en "Más opciones"
+function advanced() {
+  const box = document.querySelector('aside.controls');
+  const extra = box ? [...box.querySelectorAll('[data-adv]')] : [];
+  if (!extra.length) return;
+  const d = document.createElement('details');
+  d.className = 'adv';
+  d.innerHTML = `<summary>${L('Más opciones', 'More options')}<small>${L('colores, ajustes finos y extras', 'colors, fine-tuning and extras')}</small></summary>`;
+  if (box.dataset.advHint) d.querySelector('small').textContent = L(box.dataset.advHint, box.dataset.advHintEn || box.dataset.advHint);
+  const inner = document.createElement('div'); inner.className = 'adv-in';
+  extra.forEach(el => inner.appendChild(el));
+  d.appendChild(inner);
+  const last = box.querySelector('[data-keep-last]');
+  last ? box.insertBefore(d, last) : box.appendChild(d);
+}
+
+// Muestra solo los destacados de una lista larga de chips; el resto con "Ver todos"
+export function foldChips(box, featured, label = ['Ver todos', 'See all']) {
+  if (!box) return;
+  const chips = [...box.querySelectorAll('.chip')];
+  const keep = new Set(featured);
+  chips.filter(c => keep.has(c.dataset.s)).sort((a, b) => featured.indexOf(a.dataset.s) - featured.indexOf(b.dataset.s)).reverse().forEach(c => box.prepend(c));
+  chips.forEach(c => c.classList.toggle('extra', !keep.has(c.dataset.s)));
+  const extra = chips.length - keep.size;
+  if (extra <= 0) return;
+  box.classList.add('fold');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'foldbtn'; btn.setAttribute('aria-expanded', 'false');
+  const txt = () => (box.classList.contains('open') ? L('Ver menos', 'See fewer') : `${L(...label)} (${chips.length})`);
+  btn.textContent = txt();
+  btn.onclick = () => { box.classList.toggle('open'); btn.setAttribute('aria-expanded', box.classList.contains('open')); btn.textContent = txt(); };
+  box.after(btn);
 }
 
 // Textos estáticos: el HTML trae español; data-en tiene el inglés

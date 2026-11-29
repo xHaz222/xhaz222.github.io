@@ -30,7 +30,7 @@ try {
   const url = new URL(query.get('bg'));
   if (url.protocol === 'https:' && !url.username && !url.password) {
     const photo = byId('photo');
-    photo.classList.toggle('contain', query.get('fit') === 'contain');
+    photo.classList.toggle('contain', ['contain', 'completa'].includes(query.get('fit')));
     photo.addEventListener('load', () => { photo.hidden = false; });
     photo.addEventListener('error', () => { photo.hidden = true; });
     photo.src = url.href;
@@ -38,7 +38,7 @@ try {
 } catch {}
 const snow = byId('snow'), toggle = byId('toggle');
 let enabled = query.get('snow') !== '0';
-const density = query.get('density') === 'high' ? 60 : query.get('density') === 'low' ? 18 : 36;
+const dq = query.get('density'), density = ['high', 'abundante'].includes(dq) ? 60 : ['low', 'ligera'].includes(dq) ? 18 : 36;
 for (let i = 0; i < density; i++) {
   const flake = document.createElement('span');
   flake.className = 'flake';

@@ -63,10 +63,11 @@
         </div>
         <span class="hint" data-en="Finish">Acabado</span>
         <div class="finish" id="finish"></div>
-        <div class="row">
-          <label class="f"><span data-en="Size">Tamaño</span><input type="range" id="tsize" min="0.08" max="0.36" step="0.005" value="0.27"></label>
-          <label class="f"><span data-en="Depth">Volumen</span><input type="range" id="depth" min="0" max="1" step="0.05" value="0.5"></label>
-        </div>
+        <label class="f"><span data-en="Size">Tamaño</span><input type="range" id="tsize" min="0.08" max="0.36" step="0.005" value="0.27"></label>
+      </div>
+      <div class="group" data-adv>
+        <span class="gt" data-en="Title fine-tuning">Ajustes del título</span>
+        <label class="f"><span data-en="Depth">Volumen</span><input type="range" id="depth" min="0" max="1" step="0.05" value="0.5"></label>
         <label class="f"><span data-en="Title weight">Grosor del título</span><select id="weight"><option value="400" data-en="Regular">Normal</option><option value="600" data-en="Semibold">Seminegrita</option><option value="700" data-en="Bold">Negrita</option><option value="900" data-en="Black">Ultranegrita</option></select></label>
         <label class="f"><span data-en="Letter spacing (V O I D style)">Separación de letras (estilo V O I D)</span><input type="range" id="spacing" min="0" max="0.7" step="0.01" value="0"></label>
         <div class="row">
@@ -80,7 +81,7 @@
         <input type="text" id="above" maxlength="40" placeholder="Arriba del título (ej: ~ bienvenidos ~)" data-en-ph="Above the title (e.g. ~ welcome ~)">
         <input type="text" id="below" maxlength="60" value="xat.com/xHaz" placeholder="Debajo del título" data-en-ph="Below the title">
       </div>
-      <div class="group">
+      <div class="group" data-adv>
         <span class="gt" data-en="Your figure (optional)">Tu figura (opcional)</span>
         <label class="btn ghost" style="cursor:pointer;width:max-content"><input type="file" id="figfile" accept="image/*" hidden><span data-en="Upload a photo or PNG">Subir foto o PNG</span></label>
         <p class="hint" data-en="A PNG with a transparent background looks best. It stays on your computer.">Un PNG sin fondo queda mejor. Se queda en tu computadora.</p>
@@ -89,7 +90,7 @@
           <label class="f"><span data-en="Size">Tamaño</span><input type="range" id="fs" min="0.3" max="1.2" step="0.01" value="0.85"></label>
         </div>
       </div>
-      <div class="group">
+      <div class="group" data-adv>
         <span class="gt" data-en="Smiley bar squares">Cuadritos de la barra de smileys</span>
         <div class="row">
           <select id="slots"><option value="none" data-en="None">Ninguno</option><option value="square" data-en="Squares">Cuadrados</option><option value="round" data-en="Rounded">Redondeados</option><option value="circle" data-en="Circles">Círculos</option></select>
@@ -127,7 +128,7 @@
 <footer class="foot"></footer>
 
 <script type="module">
-import { shell, L, toast, download, makeGIF, canvasPNG, fmtBytes } from '../assets/core.js';
+import { shell, L, toast, download, makeGIF, canvasPNG, fmtBytes, foldChips } from '../assets/core.js';
 import { rng, rgba, STYLES, PALETTES, loadArtImage } from '../assets/art.js';
 shell('disenos');
 const $ = id => document.getElementById(id);
@@ -326,6 +327,7 @@ const S = { size: SIZES[0], scene: 'navidad', fin: 'cromo', bg: null, fig: null,
 
 $('sizes').innerHTML = SIZES.map((s, i) => `<button class="size" data-i="${i}" aria-pressed="${i === 0}">${L(s.es, s.en)}<small>${s.w}×${s.h}${s.gif ? '' : ' · ' + L('solo imagen', 'image only')}</small></button>`).join('');
 $('scenes').innerHTML = Object.entries(SCENES).map(([k, v]) => `<button class="chip" data-s="${k}" aria-pressed="${k === S.scene}">${L(v.es, v.en)}</button>`).join('');
+foldChips($('scenes'), ['navidad', 'miami', 'neon', 'sakura', 'tinta', 'glitch', 'eco', 'elegante'], ['Ver todas las escenas', 'See all scenes']);
 $('finish').innerHTML = Object.entries(FIN).map(([k, v]) => `<button class="fin${v.dark ? ' dark' : ''}" data-f="${k}" aria-pressed="${k === S.fin}" style="background:${v.btn}">${L(v.es, v.en)}</button>`).join('');
 const press = (sel, b) => document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b));
 $('sizes').onclick = e => { const b = e.target.closest('.size'); if (!b) return; S.size = SIZES[+b.dataset.i]; press('#sizes .size', b); layout(); };

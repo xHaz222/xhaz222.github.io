@@ -95,6 +95,7 @@ function illustrated(style, fallback) {
       STYLES[fallback].draw(ctx, w, h, p, o);
       return;
     }
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     drawCover(ctx, entry.image, w, h, .62);
     const sweep = (Math.sin(TAU * p * o.speed) + 1) * h / 2;
     const light = ctx.createLinearGradient(0, sweep - h * .12, 0, sweep + h * .12);
@@ -701,9 +702,11 @@ export const STYLES = {
   meteoros: { es: 'Lluvia de meteoros', en: 'Meteor shower', draw(ctx, w, h, p, o) {
     ctx.fillStyle = '#05060e';
     ctx.fillRect(0, 0, w, h);
-    stars(ctx, w, h, p, o, 69, .36);
+    stars(ctx, w, h, p, o, 69 + o.density * 120, .36);
     const unit = Math.min(w, h);
-    const streaks = [[.27,.62,.16], [.52,.51,.44], [.80,.74,.70], [.94,.48,.94]];
+    // varias estrellas fugaces desfasadas: nunca queda vacío
+    const all = pts(`met${o.seed}`, 24, m => { const q = rng(o.seed + 3); return Array.from({ length: m }, (_, i) => [.15 + q() * .9, .15 + q() * .7, (i * .618034) % 1]); });
+    const streaks = all.slice(0, 6 + Math.round(o.density * 12));
     for (const [x, y, offset] of streaks) {
       const t = (p * o.speed + offset) % 1;
       const opacity = .78 * Math.sin(Math.PI * t) ** 2;

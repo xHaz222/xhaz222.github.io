@@ -52,6 +52,8 @@ const FR = [
     fields: [...TS, ['p', 'Colores', ['carmesi', 'oceano', 'bosque', 'grafito', 'arena']], ['reloj', 'Reloj', ['sí', '0']], ['boton', 'Botón para cambiar color', ['sí', '0']]] },
   { cat: 'Navidad', id: 'nieve', name: 'Nieve elegante', desc: 'Copos y cristales que caen, luces cálidas y cuenta regresiva a Navidad y Año Nuevo. Abajo puedes atrapar copos y sumar puntos.',
     fields: [...TS, ['p', 'Colores', ['noche', 'malva', 'champagne']], ['cuenta', 'Cuenta regresiva', ['sí', '0']], ['boton', 'Botón para cambiar color', ['sí', '0']]] },
+  { cat: 'Navidad', id: 'outer-nieve', url: BASE.replace(/frames\/$/, 'tools/outer/ver/'), name: 'Outer con nieve', desc: 'Tu propia imagen de fondo con nieve que cae encima. Quien visite la sala puede apagar la nieve con un botón. La imagen debe ser un link directo https (por ejemplo de xatimg).',
+    fields: [['bg', 'Link directo de tu imagen (https)', ''], ['fit', 'Ajuste de la imagen', ['llenar', 'completa']], ['density', 'Cantidad de nieve', ['media', 'ligera', 'abundante']], ['snow', 'Empezar con nieve', ['sí', '0']]] },
   { cat: 'Navidad', id: 'navidad', name: 'Navidad en la sala', desc: 'Pino con luces cálidas y esferas de vidrio. Cada regalo trae un power de xat sorpresa (uno es el más nuevo). Si pones usuarios, cada regalo lleva su nombre y avatar.',
     fields: [['t', 'Título (opcional)', ''], ['u', 'Usuarios (registros, separados por coma)', '', 'area'], ['m', 'Mensaje del regalo', '¡Feliz Navidad!']] },
   { cat: 'Juegos', id: 'ruleta', name: 'Ruleta de la sala', desc: 'Con los usuarios de tu sala: retos o sorteos con su avatar. Sin usuarios: ruleta de powers de xat con sus íconos oficiales.',
@@ -95,7 +97,7 @@ FR.forEach(f => {
   const build = () => {
     const q = new URLSearchParams();
     c.querySelectorAll('[data-k]').forEach(el => { let v = el.value.trim(); if (el.dataset.k === 'u') v = v.split(/[\s,;]+/).filter(Boolean).join(','); if (v && !(el.tagName === 'SELECT' && el.selectedIndex === 0)) q.set(el.dataset.k, v); });
-    const s = q.toString().replace(/%2C/g, ','); return BASE + f.id + '/' + (s ? '?' + s : '');
+    const s = q.toString().replace(/%2C/g, ','); return (f.url || BASE + f.id + '/') + (s ? '?' + s : '');
   };
   let t; const upd = () => { const u = build(); c.querySelector('.link').value = u; clearTimeout(t); t = setTimeout(() => { if (ifr.src !== u) ifr.src = u; }, 500); };
   c.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', upd));

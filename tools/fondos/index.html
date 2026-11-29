@@ -66,7 +66,8 @@
           <button class="btn ghost" id="seed" style="flex:none" data-en="Another variation">Otra variación</button>
         </div>
       </div>
-      <div class="group">
+      <div class="group" data-adv>
+        <span class="gt" data-en="Detail and motion">Detalle y movimiento</span>
         <label class="f"><span data-en="Amount of detail">Cantidad de detalle</span><input type="range" id="density" min="0" max="1" step="0.05" value="0.5"></label>
         <label class="f"><span data-en="Speed">Velocidad</span><input type="range" id="speed" min="1" max="3" step="1" value="1"></label>
         <div class="row">
@@ -74,7 +75,7 @@
           <label class="f"><span data-en="Dark edges">Bordes oscuros</span><input type="range" id="vig" min="0" max="0.8" step="0.05" value="0.35"></label>
         </div>
       </div>
-      <div class="group">
+      <div class="group" data-adv>
         <span class="gt" data-en="Text (optional)">Texto (opcional)</span>
         <input type="text" id="txt" maxlength="40" placeholder="Ej: xat.com/xHaz" data-en-ph="E.g. xat.com/xHaz">
         <input type="text" id="sub" maxlength="60" placeholder="Ej: bienvenidos a mi sala" data-en-ph="E.g. welcome to my room">
@@ -137,7 +138,7 @@
 <footer class="foot"></footer>
 
 <script type="module">
-import { shell, L, EN, toast, download, makeGIF, canvasPNG, fmtBytes } from '../assets/core.js';
+import { shell, L, EN, toast, download, makeGIF, canvasPNG, fmtBytes, foldChips } from '../assets/core.js';
 import { STYLES, PALETTES, finish, rgba, drawCover, loadArtImage } from '../assets/art.js';
 shell('fondos');
 
@@ -157,6 +158,7 @@ const cv = $('cv'), ctx = cv.getContext('2d');
 // --- interfaz ---
 $('sizes').innerHTML = SIZES.map((s, i) => `<button class="size" data-i="${i}" aria-pressed="${i === 0}">${L(s.es, s.en)}<small>${s.w}×${s.h}${s.gif ? '' : ' · ' + L('solo imagen', 'image only')}</small></button>`).join('');
 $('styles').innerHTML = Object.entries(STYLES).map(([k, v]) => `<button class="chip" data-s="${k}" aria-pressed="${k === S.style}">${L(v.es, v.en)}</button>`).join('');
+foldChips($('styles'), ['aurora', 'seda', 'synthwave', 'agujero', 'tinta', 'glitch', 'nieve', 'eco'], ['Ver todos los estilos', 'See all styles']);
 $('pals').innerHTML = Object.entries(PALETTES).map(([k, c]) => `<button class="sw" data-p="${k}" title="${k}" aria-label="${k}" aria-pressed="${k === S.pal}" style="background:linear-gradient(135deg,${c[0]} 0 30%,${c[1]} 30% 55%,${c[2]} 55% 80%,${c[3]} 80%)"></button>`).join('');
 const syncColors = () => S.c.forEach((v, i) => ($('c' + i).value = v));
 syncColors();

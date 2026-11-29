@@ -52,7 +52,7 @@
         <div class="fxgroup"><span data-en="Hologram">Holograma</span><div class="chips" data-dim="holo"></div></div>
         <div class="fxgroup"><span data-en="With a character">Con personaje</span><div class="chips" data-dim="char"></div></div>
       </div>
-      <div class="group">
+      <div class="group" data-adv>
         <span class="gt" data-en="Drawing or your image">Dibujito o tu imagen</span>
         <div class="chips" id="stk"></div>
         <label class="btn ghost" style="cursor:pointer;width:max-content"><input type="file" id="upl" accept="image/*" hidden><span data-en="Upload my image">Subir mi imagen</span></label>
@@ -87,13 +87,13 @@
         </div>
         <label class="chip" style="display:flex;gap:6px;align-items:center;width:max-content"><input type="checkbox" id="outline"> <span data-en="Dark outline">Contorno oscuro</span></label>
       </div>
-      <div class="group">
+      <div class="group" data-adv>
         <span class="gt" data-en="Background">Fondo</span>
         <select id="bg" aria-label="Fondo"></select>
         <label class="f"><span data-en="Use my image as the background">Usar mi imagen de fondo</span><input type="file" id="bgfile" accept="image/*"></label>
         <div class="row" style="justify-content:flex-start"><input type="color" id="bgc" value="#141629" aria-label="Color de fondo" style="flex:none"><span class="hint" id="bghint"></span></div>
       </div>
-      <div class="group">
+      <div class="group" data-adv>
         <label class="f"><span data-en="Loop length">Duración del bucle</span>
           <select id="dur"><option value="1.6">1,6 s</option><option value="2.4" selected>2,4 s</option><option value="3.2">3,2 s</option></select></label>
       </div>

@@ -63,7 +63,7 @@ main{max-width:1400px;margin:0 auto;padding:30px clamp(16px,3vw,40px) 20px}
 .row{display:flex;gap:8px;align-items:center}
 .row > *{flex:1}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute)}
-input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-size:14px;color:var(--text);background:var(--ink);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px}
+input[type=text],input[type=number],input[type=url],input[type=search],input[type=email],input:not([type]),select,textarea{width:100%;font:inherit;font-size:14px;color:var(--text);background:var(--ink);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px}
 input[type=range]{width:100%;accent-color:var(--blue)}
 input[type=color]{width:38px;height:34px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--ink);padding:3px;flex:none;cursor:pointer}
 textarea{resize:vertical;min-height:64px}
@@ -103,3 +103,21 @@ textarea{resize:vertical;min-height:64px}
   .work{grid-template-columns:1fr}
   .controls{position:static;max-height:none;order:2}
 }
+
+/* pasos cortos debajo del título */
+.how{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;padding:0;margin:14px 0 0;counter-reset:how;font-size:14px;color:var(--text)}
+.how li{counter-increment:how;display:flex;align-items:center;gap:8px}
+.how li::before{content:counter(how);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:700;flex:none}
+/* "Más opciones" plegable al final de los controles */
+details.adv{border-top:1px solid var(--line);padding-top:6px}
+details.adv>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px;padding:8px 26px 8px 2px;position:relative;font-weight:600;color:var(--text)}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary small{font-weight:400;font-size:12px;color:var(--mute)}
+details.adv>summary::after{content:'+';position:absolute;right:4px;top:8px;font-size:18px;line-height:1;color:var(--mute)}
+details.adv[open]>summary::after{content:'−'}
+details.adv>summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.adv-in{display:flex;flex-direction:column;gap:16px;padding-top:10px}
+/* listas largas de chips: solo destacados hasta pulsar "Ver todos" */
+.chips.fold:not(.open) .extra:not([aria-pressed="true"]){display:none}
+.foldbtn{align-self:flex-start;font:inherit;font-size:13px;font-weight:600;color:var(--peach);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.foldbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
