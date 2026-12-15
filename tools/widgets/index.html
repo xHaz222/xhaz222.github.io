@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Widgets para tu sala · xHaz Tools</title>
+<meta name="description" content="Arma el xatframe de tu sala: widgets alrededor del chat con lo último en xat, tu radio, la hora, una cuenta regresiva, juegos y tu mensaje.">
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+.wl{display:flex;flex-direction:column;gap:6px}
+.wi{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 10px;align-items:center;padding:8px 10px;border-radius:var(--r-md);background:var(--ink);border:1px solid var(--line)}
+.wi.off{opacity:.55}
+.wi input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
+.wi b{font-size:14px;font-weight:600}
+.wi small{grid-column:2/-1;font-size:12px;color:var(--mute);line-height:1.3}
+.side{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.side button{font:inherit;font-size:12px;padding:3px 9px;border:0;background:none;color:var(--mute);cursor:pointer}
+.side button[aria-pressed="true"]{background:#1f2a5c;color:#fff}
+.mv{display:flex;gap:2px}
+.mv button{width:24px;height:24px;border-radius:7px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer;font-size:12px;line-height:1}
+.mv button:hover{color:#fff;border-color:#4a5296}
+.mv button:disabled{opacity:.3;cursor:default}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.sw button[aria-pressed="true"]{border-color:#fff}
+.zn{display:flex;flex-wrap:wrap;gap:5px}
+.zn .chip[aria-pressed="true"],.bgs .chip[aria-pressed="true"]{border-color:var(--blue);background:#1f2a5c;color:#fff}
+.bgs{display:flex;flex-wrap:wrap;gap:6px}
+.screen{position:relative;width:100%;overflow:hidden;border-radius:var(--r-md);background:#000;box-shadow:0 0 0 1px var(--line)}
+.screen iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
+.sizes{display:flex;gap:6px;flex-wrap:wrap}
+.sizes .chip[aria-pressed="true"]{border-color:var(--blue);background:#1f2a5c;color:#fff}
+.steps{margin:8px 0 0 18px;display:flex;flex-direction:column;gap:6px;color:var(--text);font-size:14px}
+.notes{margin:8px 0 0 18px;display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+</style>
+</head>
+<body>
+<header class="top"></header>
+<main>
+  <div class="head">
+    <h1 data-en="Widgets for your room">Widgets para tu sala</h1>
+    <p data-en="Your room becomes a home screen: widgets of different sizes around the chat, a bar with prices on top and a light that hugs the chat. You get a link for the xatframe field.">Tu sala se vuelve una pantalla de inicio: widgets de distintos tamaños alrededor del chat, una barra con precios arriba y una luz que rodea el chat. Te da un link para el campo xatframe.</p>
+  </div>
+
+  <div class="work">
+    <aside class="controls" aria-label="Opciones">
+      <div class="group">
+        <span class="gt" data-en="Your room">Tu sala</span>
+        <label class="f"><span data-en="Room name or link">Nombre o link de tu sala</span><input type="text" id="sala" maxlength="40" placeholder="xat.com/TuSala" spellcheck="false"></label>
+        <label class="f"><span data-en="Room message (separate several with |)">Mensaje de la sala (separa varios con |)</span><textarea id="msg" maxlength="160" placeholder="¡Bienvenidos! | Escucha nuestra radio | Respeta para ser respetado" data-en-ph="Welcome! | Listen to our radio | Be kind"></textarea></label>
+        <label class="f"><span data-en="Your radio link (https, optional)">Link de tu radio (https, opcional)</span><input type="url" id="radio" placeholder="https://stream.zeno.fm/…" spellcheck="false"></label>
+        <p class="hint" id="radioHint" data-en="Without a radio link, the radio widget does not appear.">Sin link de radio, el widget de radio no aparece.</p>
+      </div>
+
+      <div class="group">
+        <span class="gt" data-en="Widgets">Widgets</span>
+        <p class="hint" data-en="Turn them on or off, pick the side and the order. If one doesn't fit on screen, the last ones are left out.">Actívalos o apágalos, elige el lado y el orden. Si alguno no cabe en la pantalla, se quedan fuera los últimos.</p>
+        <div class="wl" id="wl"></div>
+      </div>
+
+      <div class="group" id="cdGroup">
+        <span class="gt" data-en="Countdown">Cuenta regresiva</span>
+        <select id="ev" aria-label="Fecha de la cuenta regresiva">
+          <option value="auto" data-en="Automatic: the closest special date">Automática: la fecha especial más cercana</option>
+          <option value="navidad" data-en="Christmas">Navidad</option>
+          <option value="anio" data-en="New Year">Año Nuevo</option>
+          <option value="valentin" data-en="Valentine's Day">San Valentín</option>
+          <option value="halloween">Halloween</option>
+          <option value="mia" data-en="A date of my own">Una fecha mía</option>
+        </select>
+        <div class="row" id="evMine" hidden>
+          <label class="f"><span data-en="Day">Día</span><input type="date" id="evd" style="color-scheme:dark"></label>
+          <label class="f"><span data-en="Name">Nombre</span><input type="text" id="evn" maxlength="26" placeholder="Ej: Aniversario" data-en-ph="E.g. Anniversary"></label>
+        </div>
+      </div>
+
+      <div class="group" id="zGroup">
+        <span class="gt" data-en="Time in other countries (up to 4)">Hora en otros países (hasta 4)</span>
+        <div class="zn" id="zn"></div>
+      </div>
+
+      <div class="group">
+        <span class="gt" data-en="Color">Color</span>
+        <div class="sw" id="sw"></div>
+      </div>
+
+      <div class="group" data-adv>
+        <span class="gt" data-en="Background">Fondo</span>
+        <div class="bgs" id="bgs"></div>
+        <p class="hint" data-en="An animated background covers your room's outer background.">Un fondo animado tapa el fondo exterior de tu sala.</p>
+      </div>
+      <div class="group" data-adv>
+        <span class="gt" data-en="Panels and language">Paneles e idioma</span>
+        <div class="row">
+          <label class="f"><span data-en="Panels">Paneles</span><select id="panel"><option value="" data-en="Glass">Vidrio</option><option value="solido" data-en="Solid">Sólidos</option></select></label>
+          <label class="f"><span data-en="Language">Idioma</span><select id="lang"><option value="">Español</option><option value="en">English</option></select></label>
+        </div>
+      </div>
+      <div class="group" data-adv>
+        <span class="gt" data-en="Edit a link you already have">Editar un link que ya tienes</span>
+        <div class="row"><input type="url" id="imp" placeholder="https://xhaz222.github.io/frames/widgets/?…" spellcheck="false"><button class="btn ghost" id="impBtn" style="flex:none" data-en="Load">Cargar</button></div>
+      </div>
+    </aside>
+
+    <section class="stage" aria-label="Vista previa">
+      <div class="sizes" id="sizes">
+        <button class="chip" data-w="1366" data-h="657" aria-pressed="true" data-en="Laptop (1366 px)">Laptop (1366 px)</button>
+        <button class="chip" data-w="1920" data-h="937" aria-pressed="false" data-en="Big screen (1920 px)">Pantalla grande (1920 px)</button>
+        <button class="chip" data-w="1100" data-h="700" aria-pressed="false" data-en="Narrow window (1100 px)">Ventana angosta (1100 px)</button>
+      </div>
+      <div class="screen" id="screen"><iframe id="pv" title="Vista previa del xatframe" loading="eager"></iframe></div>
+      <p class="hint" data-en="The light box in the middle stands for the xat chat. The widgets respond: try the memory game or the prices.">La caja clara del centro es donde va el chat de xat. Los widgets funcionan: prueba la memoria o los precios.</p>
+
+      <div class="note">
+        <span class="gt" style="display:block;margin-bottom:8px" data-en="Your xatframe link">El link de tu xatframe</span>
+        <div class="codebox"><code id="link"></code><button class="btn" id="copy" data-en="Copy">Copiar</button></div>
+        <ol class="steps">
+          <li data-en="Copy the link.">Copia el link.</li>
+          <li data-en="On xat, open your room → Edit group → Appearance → xatframe.">En xat, entra a tu sala → Editar grupo → Apariencia → xatframe.</li>
+          <li data-en="Paste it and save.">Pégalo y guarda.</li>
+        </ol>
+      </div>
+      <div class="note">
+        <b style="color:var(--text)" data-en="Good to know">Bueno saber</b>
+        <ul class="notes">
+          <li data-en="It shows in full on computers with a window 1200 px wide or more. On smaller ones, fewer widgets appear.">Se ve completo en computadoras con la ventana de 1200 px o más. En pantallas más chicas salen menos widgets.</li>
+          <li data-en="Visitors can hide the widgets, change the color and the language from the bar on top.">Quien entra puede ocultar los widgets, cambiar el color y el idioma desde la barra de arriba.</li>
+          <li data-en="Prices and powers come from xatblog. If it stops responding, those widgets wait without breaking the rest.">Los precios y powers vienen de xatblog. Si deja de responder, esos widgets esperan sin romper el resto.</li>
+          <li data-en="Nothing is saved: to change it later, paste your link in “Edit a link you already have”.">No se guarda nada: para cambiarlo después, pega tu link en “Editar un link que ya tienes”.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="foot"></footer>
+
+<script type="module">
+import { shell, L, copy, toast } from '../assets/core.js';
+shell('widgets');
+const $ = id => document.getElementById(id);
+const BASE = new URL('../../frames/widgets/', location.href).href;
+
+const INFO = {
+  nuevo: [['Lo último en xat', 'Latest on xat'], ['El power más nuevo, su precio y cuándo sale el próximo.', 'The newest power, its price and when the next one comes out.']],
+  radio: [['Radio', 'Radio'], ['Lo que suena ahora. Se puede escuchar desde ahí y la luz late con la música.', 'What is playing now. It can be played right there and the light beats with the music.']],
+  hora: [['Hora', 'Time'], ['Saludo y hora de quien entra, y la de otros países.', 'A greeting and the visitor’s time, plus other countries.']],
+  cuenta: [['Cuenta regresiva', 'Countdown'], ['Lo que falta para Navidad o la fecha que elijas.', 'Time left until Christmas or the date you pick.']],
+  combo: [['Combo al azar', 'Random combo'], ['Un smiley combinado distinto cada rato. Toca el código para copiarlo.', 'A different combined smiley every so often. Tap the code to copy it.']],
+  pawn: [['Pawn activo', 'Active pawn'], ['Va mostrando los pawns que se pueden usar.', 'Shows the pawns that can be used.']],
+  precio: [['¿Cuánto vale?', 'What is it worth?'], ['Escribes un power y te da su precio.', 'Type a power and get its price.']],
+  memoria: [['Memoria de smileys', 'Smiley memory'], ['Un juego de parejas con los smileys del power nuevo.', 'A pairs game with the new power’s smileys.']],
+  nota: [['Mensaje de la sala', 'Room message'], ['Tu mensaje. Si pones varios con |, se van turnando.', 'Your message. Several separated by | take turns.']],
+  probador: [['Prueba un pawn', 'Try a pawn'], ['Escribes tu nombre y lo ves con un pawn.', 'Type your name and see it with a pawn.']],
+  tips: [['Consejos', 'Tips'], ['Consejos de seguridad que van cambiando.', 'Rotating safety tips.']],
+};
+const DEFAULT = [['nuevo', 'L', 1], ['combo', 'L', 1], ['pawn', 'L', 1], ['precio', 'L', 1], ['radio', 'R', 1], ['hora', 'R', 1], ['cuenta', 'R', 1], ['memoria', 'R', 1], ['nota', 'R', 1], ['probador', 'R', 0], ['tips', 'R', 0]];
+const THEMES = [['nocturno', '#4d7cff', '#ffb48f', ['Nocturno', 'Night']], ['neon', '#ff5ca8', '#00f0ff', ['Neón', 'Neon']], ['menta', '#3ddca8', '#7ac8ff', ['Menta', 'Mint']], ['brasa', '#ff6a1a', '#ffd166', ['Brasa', 'Ember']], ['rubi', '#ff3b5c', '#ffc2cc', ['Rubí', 'Ruby']], ['luna', '#b48ad6', '#f3d6e4', ['Luna', 'Moon']]];
+const BGS = [['', ['El de tu sala', 'Your room’s']], ['nieve', ['Nieve', 'Snow']], ['aurora', ['Aurora', 'Aurora']], ['espacio', ['Espacio', 'Space']], ['seda', ['Seda', 'Silk']], ['eclipse', ['Eclipse', 'Eclipse']], ['agujero', ['Agujero negro', 'Black hole']], ['synthwave', ['Synthwave', 'Synthwave']], ['tinta', ['Tinta y sol', 'Ink and sun']], ['hud', ['HUD futurista', 'Futuristic HUD']], ['codigo', ['Lluvia de código', 'Code rain']], ['malla', ['Malla', 'Mesh']]];
+const ZONES = [['pe', 'Perú', 'Peru'], ['mx', 'México', 'Mexico'], ['ar', 'Argentina', 'Argentina'], ['co', 'Colombia', 'Colombia'], ['cl', 'Chile', 'Chile'], ['ve', 'Venezuela', 'Venezuela'], ['ec', 'Ecuador', 'Ecuador'], ['bo', 'Bolivia', 'Bolivia'], ['uy', 'Uruguay', 'Uruguay'], ['py', 'Paraguay', 'Paraguay'], ['br', 'Brasil', 'Brazil'], ['do', 'R. Dominicana', 'Dominican Rep.'], ['gt', 'Guatemala', 'Guatemala'], ['cr', 'Costa Rica', 'Costa Rica'], ['pa', 'Panamá', 'Panama'], ['cu', 'Cuba', 'Cuba'], ['es', 'España', 'Spain'], ['us', 'EE. UU. (este)', 'US (east)'], ['uk', 'Reino Unido', 'UK'], ['tr', 'Turquía', 'Turkey'], ['ph', 'Filipinas', 'Philippines']];
+
+const S = { list: DEFAULT.map(([k, side, on]) => ({ k, side, on: !!on })), t: 'nocturno', f: '', z: ['mx', 'ar'], size: [1366, 657] };
+
+// ---------- lista de widgets ----------
+function drawList() {
+  $('wl').innerHTML = S.list.map((w, i) => `<div class="wi${w.on ? '' : ' off'}" data-i="${i}">
+      <input type="checkbox" ${w.on ? 'checked' : ''} aria-label="${L('Mostrar', 'Show')} ${L(...INFO[w.k][0])}">
+      <b>${L(...INFO[w.k][0])}</b>
+      <span class="side" role="group" aria-label="${L('Lado', 'Side')}"><button type="button" data-s="L" aria-pressed="${w.side === 'L'}">${L('Izq', 'Left')}</button><button type="button" data-s="R" aria-pressed="${w.side === 'R'}">${L('Der', 'Right')}</button></span>
+      <span class="mv"><button type="button" data-m="-1" aria-label="${L('Subir', 'Move up')}" ${i ? '' : 'disabled'}>↑</button><button type="button" data-m="1" aria-label="${L('Bajar', 'Move down')}" ${i < S.list.length - 1 ? '' : 'disabled'}>↓</button></span>
+      <small>${L(...INFO[w.k][1])}</small></div>`).join('');
+  $('cdGroup').hidden = !S.list.find(w => w.k === 'cuenta').on;
+  $('zGroup').hidden = !S.list.find(w => w.k === 'hora').on;
+}
+$('wl').addEventListener('click', e => {
+  const row = e.target.closest('.wi'); if (!row) return;
+  const i = +row.dataset.i, w = S.list[i];
+  const sb = e.target.closest('[data-s]'), mb = e.target.closest('[data-m]');
+  if (sb) w.side = sb.dataset.s;
+  else if (mb) { const j = i + +mb.dataset.m; if (j < 0 || j >= S.list.length) return; [S.list[i], S.list[j]] = [S.list[j], S.list[i]]; }
+  else if (e.target.matches('input[type=checkbox]')) w.on = e.target.checked;
+  else return;
+  drawList(); update();
+  if (mb) $('wl').querySelector(`[data-i="${i + +mb.dataset.m}"] [data-m="${mb.dataset.m}"]`)?.focus();
+});
+
+// ---------- colores, fondos y husos ----------
+$('sw').innerHTML = THEMES.map(([k, a, b, n]) => `<button type="button" data-t="${k}" title="${L(...n)}" aria-label="${L(...n)}" aria-pressed="${k === S.t}" style="background:linear-gradient(135deg,${a} 0 55%,${b} 55%)"></button>`).join('');
+$('sw').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.t = b.dataset.t; $('sw').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); update(); };
+$('bgs').innerHTML = BGS.map(([k, n]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === S.f}">${L(...n)}</button>`).join('');
+$('bgs').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.f = b.dataset.f; $('bgs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); update(); };
+function drawZones() { $('zn').innerHTML = ZONES.map(([k, es, en]) => `<button type="button" class="chip" data-z="${k}" aria-pressed="${S.z.includes(k)}">${L(es, en)}</button>`).join(''); }
+drawZones();
+$('zn').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.z;
+  if (S.z.includes(k)) S.z = S.z.filter(x => x !== k);
+  else if (S.z.length < 4) S.z.push(k);
+  else { toast(L('Máximo 4 países', 'Up to 4 countries')); return; }
+  drawZones(); update();
+};
+$('ev').onchange = () => { $('evMine').hidden = $('ev').value !== 'mia'; update(); };
+for (const id of ['sala', 'msg', 'radio', 'evd', 'evn']) $(id).addEventListener('input', () => update(500));
+for (const id of ['panel', 'lang']) $(id).addEventListener('change', () => update());
+
+// ---------- link ----------
+function params() {
+  const q = new URLSearchParams();
+  const sala = $('sala').value.trim(), msg = $('msg').value.trim(), radio = $('radio').value.trim();
+  if (sala) q.set('sala', sala);
+  if (msg) q.set('msg', msg);
+  if (/^https:\/\//i.test(radio)) q.set('radio', radio);
+  if (S.t !== 'nocturno') q.set('t', S.t);
+  if (S.f) q.set('f', S.f);
+  if ($('panel').value) q.set('panel', $('panel').value);
+  const w = S.list.filter(x => x.on).map(x => `${x.side}:${x.k}`).join(',');
+  const def = DEFAULT.filter(x => x[2]).map(([k, s]) => `${s}:${k}`).join(',');
+  if (w !== def) q.set('w', w || 'L:nota');
+  const ev = $('ev').value;
+  if (ev === 'mia' && $('evd').value) { q.set('ev', $('evd').value); if ($('evn').value.trim()) q.set('evn', $('evn').value.trim()); }
+  else if (ev !== 'auto' && ev !== 'mia') q.set('ev', ev);
+  const z = S.z.join(',');
+  if (z !== 'mx,ar') q.set('z', z || 'none');
+  if ($('lang').value) q.set('lang', $('lang').value);
+  return q;
+}
+// link más corto y legible: : , / no necesitan escaparse dentro de un parámetro
+const qs = q => q.toString().replace(/%2C/g, ',').replace(/%3A/g, ':').replace(/%2F/g, '/');
+const linkOf = q => BASE + (q.toString() ? '?' + qs(q) : '');
+$('radioHint').hidden = false;
+
+// ---------- vista previa a escala ----------
+function fit() {
+  const [w, h] = S.size, box = $('screen'), k = box.clientWidth / w;
+  box.style.height = Math.round(h * k) + 'px';
+  Object.assign($('pv').style, { width: w + 'px', height: h + 'px', transform: `scale(${k})` });
+}
+let tm;
+function update(delay = 0) {
+  const q = params();
+  $('link').textContent = linkOf(q);
+  $('radioHint').textContent = /^https:\/\//i.test($('radio').value.trim()) || !$('radio').value.trim()
+    ? L('Sin link de radio, el widget de radio no aparece.', 'Without a radio link, the radio widget does not appear.')
+    : L('El link tiene que empezar con https://', 'The link must start with https://');
+  clearTimeout(tm);
+  tm = setTimeout(() => { const p = new URLSearchParams(q); p.set('demo', '1'); $('pv').src = BASE + '?' + p.toString(); }, delay);
+}
+$('sizes').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.size = [+b.dataset.w, +b.dataset.h]; $('sizes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fit(); };
+addEventListener('resize', fit);
+$('copy').onclick = () => copy($('link').textContent);
+
+// ---------- editar un link existente ----------
+$('impBtn').onclick = () => {
+  let u; try { u = new URL($('imp').value.trim()); } catch (e) { toast(L('Ese link no se puede leer', 'That link cannot be read')); return; }
+  if (!/\/frames\/widgets\/?$/.test(u.pathname)) { toast(L('Ese no es un link de widgets', 'That is not a widgets link')); return; }
+  const q = u.searchParams;
+  $('sala').value = q.get('sala') || ''; $('msg').value = q.get('msg') || ''; $('radio').value = q.get('radio') || '';
+  S.t = THEMES.some(t => t[0] === q.get('t')) ? q.get('t') : 'nocturno';
+  S.f = BGS.some(b => b[0] === q.get('f')) ? q.get('f') || '' : '';
+  $('panel').value = q.get('panel') === 'solido' ? 'solido' : ''; $('lang').value = q.get('lang') === 'en' ? 'en' : '';
+  if (q.get('w')) {
+    const seen = q.get('w').split(',').map(x => x.split(':')).filter(([s, k]) => INFO[k] && (s === 'L' || s === 'R'));
+    S.list = [...seen.map(([s, k]) => ({ k, side: s, on: true })), ...DEFAULT.filter(([k]) => !seen.some(x => x[1] === k)).map(([k, s]) => ({ k, side: s, on: false }))];
+  } else S.list = DEFAULT.map(([k, side, on]) => ({ k, side, on: !!on }));
+  const ev = q.get('ev') || 'auto';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(ev)) { $('ev').value = 'mia'; $('evd').value = ev; $('evn').value = q.get('evn') || ''; } else $('ev').value = ['navidad', 'anio', 'valentin', 'halloween'].includes(ev) ? ev : 'auto';
+  $('evMine').hidden = $('ev').value !== 'mia';
+  S.z = q.get('z') ? q.get('z').split(',').filter(z => ZONES.some(x => x[0] === z)).slice(0, 4) : ['mx', 'ar'];
+  $('sw').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === S.t));
+  $('bgs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === S.f));
+  drawList(); drawZones(); update();
+  toast(L('Listo, ya puedes editarlo', 'Done, you can edit it now'));
+};
+
+drawList();
+fit();
+update();
+</script>
+</body>
+</html>

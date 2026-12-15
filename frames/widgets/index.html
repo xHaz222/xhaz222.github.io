@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Widgets · xatframe de xHaz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Widgets — xatframe de xHaz
+   La sala se vuelve una pantalla de inicio: widgets de distintos tamaños alrededor del chat,
+   una barra de estado arriba y un borde de luz que rodea el chat.
+   xat pone el chat (728×486) centrado; en ventanas de 1200 px o más, a 108 px del borde de arriba.
+   Parámetros: sala, msg, radio, t (color), f (fondo animado), w (widgets), ev/evn (cuenta), z (husos), lang, demo */
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--a:#4d7cff;--b:#ffb48f;--ink:#eef0ff;--mute:rgba(238,240,255,.6);--line:rgba(255,255,255,.14)}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:var(--ink);font:500 13px/1.3 Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+#bg{position:fixed;inset:0;width:100%;height:100%;display:none;filter:brightness(calc(1 + var(--lvl,0) * .45)) saturate(calc(1 + var(--lvl,0) * .5))}
+body.art #bg{display:block}
+.num{font-family:"Barlow Condensed",Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+
+/* borde de luz alrededor del chat (el chat de xat tapa el centro) */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+#bezel{position:fixed;border-radius:16px;pointer-events:none;opacity:0;transform:scale(.985);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--a) 55%,transparent),0 0 calc(34px + var(--lvl,0) * 70px) calc(-4px + var(--lvl,0) * 14px) color-mix(in srgb,var(--a) 70%,transparent),0 0 calc(90px + var(--lvl,0) * 60px) -20px var(--b)}
+#bezel::after{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--ang),transparent 0 62%,var(--a) 76%,#fff 82%,var(--b) 88%,transparent 96%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ring 10s linear infinite}
+@keyframes ring{to{--ang:360deg}}
+body.ready #bezel{opacity:1;transform:none}
+
+/* barra de estado sobre el chat */
+#bar{position:fixed;height:28px;display:flex;align-items:center;gap:10px;padding:0 6px 0 12px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(12,14,32,.66);border:1px solid var(--line);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.3);opacity:0;transition:opacity .6s .5s}
+body.ready #bar{opacity:1}
+.room{display:flex;align-items:center;gap:7px;font-weight:600;font-size:12.5px;white-space:nowrap;max-width:34%;overflow:hidden;text-overflow:ellipsis}
+.live{width:7px;height:7px;border-radius:50%;background:var(--b);box-shadow:0 0 0 0 var(--b);animation:live 2.4s ease-out infinite;flex:none}
+@keyframes live{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--b) 70%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+.tick{flex:1;min-width:0;overflow:hidden;height:100%;display:flex;align-items:center;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.track{display:flex;gap:26px;white-space:nowrap;animation:tick var(--dur,40s) linear infinite;padding-left:26px}
+.track span{color:var(--mute);font-size:12px}
+.track b{color:var(--ink);font-weight:600;margin-right:5px}
+.track i{font-style:normal;color:var(--b)}
+@keyframes tick{to{transform:translateX(-50%)}}
+.btns{display:flex;gap:2px;flex:none}
+.btns button{height:22px;min-width:26px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--mute)}
+.btns button:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+.btns svg{width:15px;height:15px}
+.btns .dotc{width:12px;height:12px;border-radius:50%;background:conic-gradient(var(--a) 0 50%,var(--b) 0)}
+body.hid .room,body.hid .tick{visibility:hidden}
+
+/* alas y widgets */
+.wing{position:fixed}
+.w{position:absolute;container-type:size;border-radius:22px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 46%,rgba(255,255,255,.07)),rgba(12,14,32,.62);
+  border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.45);-webkit-backdrop-filter:blur(18px) saturate(1.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 34px rgba(0,0,0,.34);opacity:0;transform:translateY(8px) scale(.97);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+body.solid .w,body.solid #bar{background:rgba(14,16,34,.94)}
+body.demo:not(.art){background:radial-gradient(120% 90% at 50% 0%,#1d2452,#0a0c1a 70%)}
+body.ready .w{opacity:1;transform:none}
+body.hid .w{opacity:0!important;transform:scale(.96)!important;pointer-events:none}
+.w .lab{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;min-width:0}
+.w .lab::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--a);flex:none}
+.pad{position:absolute;inset:0;padding:12px 13px;display:flex;flex-direction:column}
+.copyable{cursor:pointer}
+.code{font:600 11px/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;color:color-mix(in srgb,var(--b) 70%,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.strip{background-repeat:no-repeat;image-rendering:auto;flex:none}
+
+/* lo último en xat */
+.nv-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.nv-nav{display:flex;gap:2px}
+.nv-nav button{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;color:var(--mute);font-size:15px;line-height:1}
+.nv-nav button:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+.nv-hero{flex:1;display:flex;align-items:center;gap:12px;min-height:0}
+.nv-art{width:38cqw;height:38cqw;max-height:46cqh;border-radius:18px;display:grid;place-items:center;flex:none;
+  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--a) 38%,transparent),transparent 70%)}
+.nv-art img{width:62%;height:62%;object-fit:contain}
+.nv-name{font:700 clamp(18px,12cqw,36px)/1 "Barlow Condensed",Outfit,system-ui,sans-serif;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--ink);white-space:nowrap}
+.chip.hot{background:color-mix(in srgb,var(--b) 30%,transparent)}
+.nv-data{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.nv-data div{padding:6px 8px;border-radius:12px;background:rgba(0,0,0,.18)}
+.nv-data dt{font-size:10.5px;color:var(--mute)}
+.nv-data dd{font:700 clamp(13px,8cqw,19px)/1.1 "Barlow Condensed",Outfit,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv-next{margin-top:6px;font-size:11.5px;color:var(--mute)}
+.nv-next b{color:var(--b);font:700 14px/1 "Barlow Condensed",Outfit,sans-serif}
+
+/* radio */
+.radio .pad{flex-direction:row;align-items:center;gap:11px;background:radial-gradient(120% 140% at 0% 50%,color-mix(in srgb,var(--a) 34%,transparent),transparent 60%)}
+.rd-play{width:min(46px,30cqh);height:min(46px,30cqh);min-width:34px;min-height:34px;border-radius:50%;background:var(--a);display:grid;place-items:center;flex:none;box-shadow:0 0 0 0 color-mix(in srgb,var(--a) 60%,transparent)}
+.rd-play svg{width:42%;height:42%;fill:#fff}
+.on .rd-play{animation:beat 1.2s ease-out infinite}
+@keyframes beat{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.rd-txt{flex:1;min-width:0}
+.rd-song{overflow:hidden;white-space:nowrap;margin-top:3px;font:700 clamp(15px,8cqh,22px)/1.15 "Barlow Condensed",Outfit,system-ui,sans-serif}
+.rd-song span{display:inline-block;padding-right:40px}
+.rd-song.long span{animation:mq var(--d,14s) linear infinite}
+@keyframes mq{0%,12%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.eq{display:flex;align-items:flex-end;gap:3px;height:26px;flex:none}
+.eq i{width:4px;height:5px;border-radius:2px;background:linear-gradient(var(--b),var(--a));transition:height .08s linear}
+.on:not(.real) .eq i{animation:eq .9s ease-in-out infinite alternate}
+.on .eq i:nth-child(2){animation-delay:-.3s}.on .eq i:nth-child(3){animation-delay:-.6s}.on .eq i:nth-child(4){animation-delay:-.15s}.on .eq i:nth-child(5){animation-delay:-.45s}
+@keyframes eq{from{height:5px}to{height:26px}}
+.rd-hint{font-size:10.5px;color:var(--mute);margin-top:2px}
+
+/* hora y cuenta */
+.big{font:800 clamp(24px,min(30cqw,34cqh),64px)/.9 "Barlow Condensed",Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;margin-top:auto}
+.sub{font-size:11.5px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zones{display:flex;flex-direction:column;gap:1px;margin-top:5px}
+.zones span{font-size:11px;color:var(--mute);display:flex;justify-content:space-between}
+.zones b{color:var(--ink);font:700 12.5px/1.2 "Barlow Condensed",Outfit,sans-serif}
+.cd .big small{font-size:.42em;font-weight:700;margin-left:3px;color:var(--b)}
+
+/* combo, pawn y probador */
+.center{align-items:center;text-align:center}
+.media{flex:1;display:grid;place-items:center;min-height:0;width:100%}
+.media img{max-width:70%;max-height:100%;object-fit:contain;transition:opacity .4s}
+.media img.out{opacity:0}
+.cb-hint{font-size:10.5px;color:var(--mute)}
+.pr .pad{flex-direction:row;gap:10px;align-items:center}
+.pr-prev{width:min(64px,44cqh);height:min(64px,44cqh);display:grid;place-items:center;flex:none;border-radius:16px;background:rgba(0,0,0,.2)}
+.pr-prev img{max-width:84%;max-height:84%}
+.pr-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.pr-main input{width:100%;height:26px;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:0 9px;font-size:12.5px;outline:none}
+.pr-main input:focus{border-color:var(--a)}
+.pr-row{display:flex;align-items:center;gap:4px}
+.pr-row button{height:24px;min-width:24px;padding:0 7px;border-radius:8px;background:rgba(255,255,255,.1);font-size:12px;font-weight:600}
+.pr-row button:hover{background:rgba(255,255,255,.18)}
+.pr-name{font:700 15px/1.1 "Barlow Condensed",Outfit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* nota y consejos */
+.nt .pad{justify-content:center;background:linear-gradient(135deg,color-mix(in srgb,var(--b) 20%,transparent),transparent 60%)}
+.nt p{font:600 clamp(13px,7.2cqh,17px)/1.3 Outfit,system-ui,sans-serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;margin-top:5px}
+.tp .pad{justify-content:center}
+.tp p{font-size:clamp(12px,6.6cqh,14.5px);line-height:1.35;margin-top:6px;transition:opacity .4s}
+.tp p.out{opacity:0}
+
+/* precio rápido */
+.pc .pad{gap:6px}
+.pc input{width:100%;height:28px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:0 10px;font-size:12.5px;outline:none}
+.pc input:focus{border-color:var(--a)}
+.pc-res{display:flex;align-items:center;gap:9px;min-height:0;flex:1}
+.pc-res img{width:34px;height:34px;object-fit:contain;flex:none;border-radius:9px;background:rgba(0,0,0,.2);padding:3px}
+.pc-res b{display:block;font:700 16px/1.05 "Barlow Condensed",Outfit,sans-serif;text-transform:capitalize}
+.pc-res span{font-size:11.5px;color:var(--mute)}
+.pc-res em{font-style:normal;color:var(--ink);font-weight:600}
+
+/* memoria de smileys */
+.mm .pad{gap:6px}
+.mm-top{display:flex;justify-content:space-between;align-items:center}
+.mm-top span.n{font:700 13px/1 "Barlow Condensed",Outfit,sans-serif;color:var(--mute)}
+.mm-grid{flex:1;display:grid;grid-template-columns:repeat(var(--mc,4),1fr);grid-template-rows:repeat(var(--mr,3),1fr);gap:5px;min-height:0}
+.mm-c{position:relative;border-radius:10px;perspective:400px}
+.mm-c>div{position:absolute;inset:0;border-radius:10px;transition:transform .35s;transform-style:preserve-3d}
+.mm-c .f,.mm-c .b{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
+.mm-c .b{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 70%,#000),color-mix(in srgb,var(--b) 45%,#000));border:1px solid rgba(255,255,255,.16)}
+.mm-c .b::after{content:'';width:22%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.55)}
+.mm-c .f{background:rgba(255,255,255,.9);transform:rotateY(180deg)}
+.mm-c.up>div,.mm-c.ok>div{transform:rotateY(180deg)}
+.mm-c.ok .f{box-shadow:0 0 0 2px var(--a) inset}
+.mm-win{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(10,12,28,.82);text-align:center;font-weight:600;padding:12px}
+.mm.won .mm-win{display:flex}
+.mm-win b{font:800 26px/1 "Barlow Condensed",Outfit,sans-serif}
+.mm-win button{height:28px;padding:0 14px;border-radius:999px;background:var(--a);font-weight:700}
+
+/* modo 1 columna: los widgets anchos se vuelven cuadrados */
+.w.narrow .eq{display:none}
+.w.narrow .nv-data{grid-template-columns:1fr}
+.w.narrow .nv-hero{flex-direction:column;align-items:flex-start;gap:4px}
+.w.narrow .nv-art{width:46cqw;height:46cqw}
+.w.narrow .nv-name{font-size:clamp(16px,15cqw,26px)}
+.w.narrow .nv-nav{display:none}
+.w.narrow.radio .pad{flex-direction:column;align-items:flex-start;justify-content:center;gap:8px}
+.w.narrow.radio .rd-txt{width:100%}
+
+#show{position:fixed;display:none;height:28px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(14,16,34,.7);border:1px solid var(--line);backdrop-filter:blur(12px)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);padding:8px 14px;border-radius:12px;background:rgba(10,12,26,.92);border:1px solid var(--line);font-size:12.5px;opacity:0;pointer-events:none;transition:.25s;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.sig{position:fixed;font:600 9px/1 Outfit,system-ui,sans-serif;letter-spacing:.2em;color:#fff;opacity:.3;pointer-events:none;white-space:nowrap}
+
+/* vista de prueba: dónde va el chat de xat */
+#demo{position:fixed;display:none;border-radius:10px;overflow:hidden;background:#e9edf8;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+body.demo #demo,body.demo #dban{display:block}
+#demo .dm{position:absolute;left:0;top:0;width:76%;height:76%;padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(#fff,#eef1fa)}
+#demo .dm i{display:block;height:9px;border-radius:5px;background:#c9d1e6}
+#demo .du{position:absolute;right:0;top:0;width:24%;height:76%;background:#dfe5f3;border-left:1px solid #cbd3e6;padding:12px;display:flex;flex-direction:column;gap:9px}
+#demo .du i{display:block;height:8px;border-radius:4px;background:#b9c3dc}
+#demo .ds{position:absolute;left:0;right:0;top:76%;height:8%;background:#d6dcee}
+#demo .di{position:absolute;left:0;right:0;bottom:0;height:16%;background:#c5cee6}
+#demo b{position:absolute;left:38%;top:38%;transform:translate(-50%,-50%);font-size:14px;color:#6b7695;font-weight:600}
+#dban{position:fixed;display:none;border-radius:10px;background:rgba(10,12,30,.75);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.55);font-size:12px;text-align:center;padding-top:34px}
+
+@media (prefers-reduced-motion:reduce){
+  #bezel::after,.track,.live,.rd-song.long span,.on .eq i,.on .rd-play{animation:none!important}
+  .w,#bezel,#bar,.mm-c>div{transition:none}
+}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="demo" aria-hidden="true"><div class="dm"><i style="width:62%"></i><i style="width:80%"></i><i style="width:45%"></i><i style="width:70%"></i><i style="width:55%"></i></div><div class="du"><i></i><i style="width:70%"></i><i style="width:85%"></i><i style="width:60%"></i></div><div class="ds"></div><div class="di"></div><b id="demoTxt">Aquí va el chat de xat</b></div>
+<div id="dban" aria-hidden="true">Banner de xat</div>
+<div id="bezel" aria-hidden="true"></div>
+<div id="bar">
+  <span class="room"><i class="live"></i><span id="roomTxt"></span></span>
+  <div class="tick" aria-hidden="true"><div class="track" id="track"></div></div>
+  <div class="btns">
+    <button id="bHide" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button id="bLink" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
+    <button id="bLang">EN</button>
+    <button id="bTheme"><i class="dotc"></i></button>
+  </div>
+</div>
+<div class="wing" id="wl"></div>
+<div class="wing" id="wr"></div>
+<button id="show"></button>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="sig" id="sig">xHaz Frame Design</div>
+
+<script type="module">
+const Q = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+const S = { lang: Q.get('lang') === 'en' ? 'en' : 'es', theme: 0, hidden: false, prices: null, next: null, pawns: null, song: '', playing: false, nvIdx: 0 };
+const L = (es, en) => S.lang === 'en' ? en : es;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const pad2 = n => String(n).padStart(2, '0');
+const API = 'https://api.xatblog.net';
+const J = u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+// ---------- colores (cada uno con su paleta para el fondo animado) ----------
+const THEMES = [
+  ['nocturno', '#4d7cff', '#ffb48f', 'noche'], ['neon', '#ff5ca8', '#00f0ff', 'vice'], ['menta', '#3ddca8', '#7ac8ff', 'jade'],
+  ['brasa', '#ff6a1a', '#ffd166', 'brasa'], ['rubi', '#ff3b5c', '#ffc2cc', 'rubi'], ['luna', '#b48ad6', '#f3d6e4', 'luna'],
+];
+S.theme = Math.max(0, THEMES.findIndex(t => t[0] === Q.get('t')));
+function applyTheme() { const [, a, b] = THEMES[S.theme]; document.documentElement.style.setProperty('--a', a); document.documentElement.style.setProperty('--b', b); }
+applyTheme();
+
+// ---------- qué widgets y dónde (L: izquierda, R: derecha) ----------
+const SIZES = { nuevo: [2, 2], radio: [2, 1], hora: [1, 1], cuenta: [1, 1], combo: [1, 1], pawn: [1, 1], probador: [2, 1], nota: [2, 1], tips: [2, 1], precio: [2, 1], memoria: [2, 2] };
+const radioUrl = /^https:\/\/[^\s"'<>]+$/i.test(Q.get('radio') || '') ? Q.get('radio') : '';
+let PLAN = (Q.get('w') || 'L:nuevo,L:combo,L:pawn,L:precio,R:radio,R:hora,R:cuenta,R:memoria,R:nota').split(',')
+  .map(s => s.trim().split(':')).filter(([side, k]) => (side === 'L' || side === 'R') && SIZES[k]).map(([side, k]) => ({ side, k }));
+PLAN = PLAN.filter((p, i) => PLAN.findIndex(q => q.k === p.k) === i && (p.k !== 'radio' || radioUrl));
+
+// ---------- textos de la sala ----------
+const ROOM = (Q.get('sala') || '').slice(0, 40);
+const MSG = (Q.get('msg') || '').slice(0, 160);
+document.body.classList.toggle('solid', Q.get('panel') === 'solido');
+
+// ---------- dónde está el chat de xat ----------
+// Medido en xat.com: chat 728×486 centrado; ventana ancha (≥1200 px) → 108 px desde arriba, si no → 166 px.
+const G = { wide: true, chat: null };
+function geometry() {
+  const W = innerWidth, H = innerHeight;
+  const wide = W >= 1192;
+  return { W, H, wide, chat: { x: Math.round((W - 728) / 2), y: wide ? 108 : 166, w: 728, h: 486 } };
+}
+const place = (el, x, y, w, h) => { el.style.left = x + 'px'; el.style.top = y + 'px'; if (w != null) el.style.width = w + 'px'; if (h != null) el.style.height = h + 'px'; };
+
+// acomoda widgets en una cuadrícula de 1 o 2 columnas, llenando huecos
+function pack(items, cols) {
+  const grid = [], out = [];
+  const free = (y, x, c, r) => { for (let j = y; j < y + r; j++) for (let i = x; i < x + c; i++) if (i >= cols || (grid[j] && grid[j][i])) return false; return true; };
+  for (const it of items) {
+    const [c0, r0] = SIZES[it.k];
+    const c = Math.min(c0, cols), r = cols === 1 && c0 === 2 && r0 === 1 ? 1 : r0;
+    for (let y = 0, done = false; !done; y++) for (let x = 0; x < cols && !done; x++) if (free(y, x, c, r)) {
+      for (let j = y; j < y + r; j++) { grid[j] = grid[j] || []; for (let i = x; i < x + c; i++) grid[j][i] = 1; }
+      out.push({ ...it, x, y, c, r }); done = true;
+    }
+  }
+  return { out, rows: grid.length };
+}
+
+const GAP = 12;
+function layWing(el, items, x0, x1, y0, y1, hugRight) {
+  const availW = x1 - x0, availH = y1 - y0;
+  el.innerHTML = '';
+  if (availW < 124 || availH < 110 || !items.length) { el.hidden = true; return []; }
+  el.hidden = false;
+  const cols = availW >= 2 * 100 + GAP ? 2 : 1;
+  const cellW = Math.min(150, Math.floor((availW - GAP * (cols - 1)) / cols));
+  let list = items.slice(), P, cell = cellW;
+  for (;;) {
+    P = pack(list, cols);
+    cell = cellW;
+    const need = P.rows * cell + (P.rows - 1) * GAP;
+    if (need <= availH) break;
+    const fit = Math.floor((availH - GAP * (P.rows - 1)) / P.rows);
+    if (fit >= 96) { cell = fit; break; }
+    list.pop();
+    if (!list.length) { el.hidden = true; return []; }
+  }
+  const totalW = cols * cell + (cols - 1) * GAP;
+  const left = hugRight ? x1 - totalW : x0;
+  place(el, left, y0, totalW, P.rows * cell + (P.rows - 1) * GAP);
+  return P.out.map(p => ({ ...p, px: p.x * (cell + GAP), py: p.y * (cell + GAP), pw: p.c * cell + (p.c - 1) * GAP, ph: p.r * cell + (p.r - 1) * GAP, narrow: cols === 1 }));
+}
+
+let placed = [];
+function layout() {
+  const g = geometry(); Object.assign(G, g);
+  const { W, H, wide, chat } = g;
+  // borde, barra y vista de prueba
+  place($('bezel'), chat.x - 7, chat.y - 7, chat.w + 14, chat.h + 14);
+  $('bezel').hidden = !wide;
+  $('bar').hidden = !wide;
+  if (wide) place($('bar'), chat.x, 76, chat.w);
+  place($('demo'), chat.x, chat.y, chat.w, chat.h);
+  place($('dban'), chat.x, chat.y + chat.h + 20, chat.w, 90);
+  // alas: a la izquierda queda el menú de xat (44 px); abajo pueden ir las pestañas de la sala
+  const top = chat.y, bottom = H - 40;
+  const sideW = chat.x;
+  const Lx0 = wide ? 58 : 14, Lx1 = chat.x - 20, Rx0 = chat.x + chat.w + 20, Rx1 = W - 16;
+  const show = sideW >= 150;
+  const left = show ? layWing($('wl'), PLAN.filter(p => p.side === 'L'), Lx0, Lx1, top, bottom, true) : ($('wl').hidden = true, []);
+  const right = show ? layWing($('wr'), PLAN.filter(p => p.side === 'R'), Rx0, Rx1, top, bottom, false) : ($('wr').hidden = true, []);
+  // si un lado no tiene espacio para nada, el otro sigue igual
+  placed = [...left.map(p => ({ ...p, wing: $('wl') })), ...right.map(p => ({ ...p, wing: $('wr') }))];
+  for (const [i, p] of placed.entries()) {
+    const el = document.createElement('section');
+    el.className = `w ${p.k}${p.narrow ? ' narrow' : ''}`;
+    el.dataset.k = p.k;
+    el.style.cssText = `left:${p.px}px;top:${p.py}px;width:${p.pw}px;height:${p.ph}px;transition-delay:${body.classList.contains('ready') ? 0 : 120 + i * 70}ms`;
+    p.wing.appendChild(el);
+    p.el = el;
+    WIDGETS[p.k].render(el, p);
+  }
+  // firma y botón para volver a mostrar
+  Object.assign($('sig').style, { right: '18px', bottom: '14px' });
+  place($('show'), W - 160, 20);
+}
+const body = document.body;
+
+// ---------- utilidades ----------
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1800); }
+function copy(txt) {
+  const ok = () => toast(L('Copiado: ', 'Copied: ') + txt);
+  const fb = () => {
+    const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(t); t.select(); let done = false; try { done = document.execCommand('copy'); } catch (e) { } t.remove();
+    done ? ok() : toast(L('Cópialo: ', 'Copy it: ') + txt);
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, fb); else fb();
+}
+// tiras animadas de xat (cada cuadro al lado del otro)
+const kf = new Set(), sheet = document.head.appendChild(document.createElement('style'));
+function strip(el, url, size, onFail) {
+  const im = new Image();
+  im.onload = () => {
+    const n = Math.max(1, Math.round(im.width / im.height)), k = size / im.height, W = Math.round(im.width * k);
+    Object.assign(el.style, { width: size + 'px', height: size + 'px', backgroundImage: `url("${url}")`, backgroundSize: `${W}px ${size}px`, backgroundPosition: '0 0', animation: '' });
+    if (n > 1) {
+      const name = 'st' + W;
+      if (!kf.has(name)) { sheet.sheet.insertRule(`@keyframes ${name}{to{background-position:-${W}px 0}}`, sheet.sheet.cssRules.length); kf.add(name); }
+      el.style.animation = `${name} ${(n / 12).toFixed(2)}s steps(${n}) infinite`;
+    }
+  };
+  im.onerror = () => onFail && onFail();
+  im.src = url;
+}
+const smStrip = name => `https://s0.xat.com/web_gear/chat/GetStrip8.php?c=a_(${encodeURIComponent(name)})_80`;
+const pawnImg = code => `https://gs.xat.com/a_(${encodeURIComponent(code)})_80`;
+const dmy = s => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s || ''); return m ? new Date(+m[3], m[2] - 1, +m[1]) : null; };
+function ago(d) {
+  if (!d) return '';
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - d.getTime()) / 864e5);
+  if (days <= 0) return L('salió hoy', 'out today');
+  if (days === 1) return L('salió ayer', 'out yesterday');
+  return L(`hace ${days} días`, `${days} days ago`);
+}
+// achica la letra de un título hasta que entra en su caja
+function fitText(el) {
+  el.style.fontSize = '';
+  let fs = parseFloat(getComputedStyle(el).fontSize) || 24;
+  for (let i = 0; i < 12 && el.scrollWidth > el.clientWidth + 1 && fs > 14; i++) { fs -= 2; el.style.fontSize = fs + 'px'; }
+}
+const nf = n => Number(n).toLocaleString(S.lang === 'en' ? 'en' : 'es');
+const priceTxt = p => +p.fairtrade_max_xats > 0 ? `${nf(p.fairtrade_min_xats)}–${nf(p.fairtrade_max_xats)} xats` : (p.store_price && p.store_price !== 'unknown' ? p.store_price : '—');
+
+// md5 (dominio público, RFC 1321): ubica la imagen de cada combo
+function md5(str) {
+  const k = [], s = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+  for (let i = 0; i < 64; i++) k[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) | 0;
+  const bytes = new TextEncoder().encode(str), n = bytes.length, words = new Array(((n + 8 >> 6) + 1) * 16).fill(0);
+  for (let i = 0; i < n; i++) words[i >> 2] |= bytes[i] << (i % 4 * 8);
+  words[n >> 2] |= 0x80 << (n % 4 * 8); words[words.length - 2] = n * 8;
+  let a0 = 0x67452301, b0 = 0xefcdab89 | 0, c0 = 0x98badcfe | 0, d0 = 0x10325476;
+  for (let o = 0; o < words.length; o += 16) {
+    let a = a0, b = b0, c = c0, d = d0;
+    for (let i = 0; i < 64; i++) {
+      let f, g;
+      if (i < 16) { f = (b & c) | (~b & d); g = i; } else if (i < 32) { f = (d & b) | (~d & c); g = (5 * i + 1) % 16; } else if (i < 48) { f = b ^ c ^ d; g = (3 * i + 5) % 16; } else { f = c ^ (b | ~d); g = (7 * i) % 16; }
+      const t = d; d = c; c = b;
+      const x = (a + f + k[i] + words[o + g]) | 0, sh = s[(i >> 4) * 4 + i % 4];
+      b = (b + ((x << sh) | (x >>> (32 - sh)))) | 0; a = t;
+    }
+    a0 = (a0 + a) | 0; b0 = (b0 + b) | 0; c0 = (c0 + c) | 0; d0 = (d0 + d) | 0;
+  }
+  return [a0, b0, c0, d0].map(v => { let h = ''; for (let i = 0; i < 4; i++) h += ((v >>> (i * 8)) & 255).toString(16).padStart(2, '0'); return h; }).join('');
+}
+
+// ---------- widgets ----------
+const timers = [];
+const every = (ms, fn) => { timers.push(setInterval(fn, ms)); };
+const WIDGETS = {
+  nuevo: {
+    render(el) {
+      el.innerHTML = `<div class="pad"><div class="nv-top"><span class="lab">${L('Lo último en xat', 'Latest on xat')}</span><span class="nv-nav"><button data-d="-1" aria-label="${L('Anterior', 'Previous')}">‹</button><button data-d="1" aria-label="${L('Siguiente', 'Next')}">›</button></span></div>
+        <div class="nv-hero"><div class="nv-art"><div class="strip" id="nvArt"></div></div><div style="min-width:0"><div class="nv-name" id="nvName">…</div><div class="chips" id="nvChips"></div></div></div>
+        <dl class="nv-data"><div><dt>${L('Tienda', 'Store')}</dt><dd id="nvStore">—</dd></div><div><dt>Fairtrade</dt><dd id="nvFt">—</dd></div></dl>
+        <p class="nv-next" id="nvNext" hidden></p></div>`;
+      el.querySelector('.nv-nav').onclick = e => { const b = e.target.closest('button'); if (!b || !S.prices) return; S.nvIdx = (S.nvIdx + +b.dataset.d + S.prices.length) % S.prices.length; this.fill(el); };
+      this.fill(el);
+    },
+    fill(el) {
+      const list = S.prices; if (!list || !el.isConnected) return;
+      const p = list[S.nvIdx] || list[0];
+      const nm = el.querySelector('#nvName'); nm.textContent = p.name; fitText(nm);
+      const chips = [`<span class="chip hot">${esc(ago(dmy(p.released)))}</span>`, p.type ? `<span class="chip">${esc(p.type)}</span>` : '', `<span class="chip">#${esc(p.id)}</span>`];
+      el.querySelector('#nvChips').innerHTML = chips.join('');
+      el.querySelector('#nvStore').textContent = p.store_price && p.store_price !== 'unknown' ? p.store_price : '—';
+      el.querySelector('#nvFt').textContent = +p.fairtrade_max_xats > 0 ? `${nf(p.fairtrade_min_xats)}–${nf(p.fairtrade_max_xats)}` : L('aún no', 'not yet');
+      const art = el.querySelector('#nvArt'), box = el.querySelector('.nv-art');
+      const size = Math.round(Math.min(box.clientWidth, box.clientHeight) * .72) || 64;
+      art.style.cssText = ''; box.querySelector('img')?.remove();
+      strip(art, smStrip(p.name), size, () => {
+        const img = new Image(); img.alt = ''; img.src = `https://xat.com/images/smw/${encodeURIComponent(p.name)}.png`;
+        img.onerror = () => img.remove(); box.appendChild(img);
+      });
+      this.next(el);
+    },
+    next(el) {
+      const n = S.next, box = el.querySelector('#nvNext'); if (!box) return;
+      if (!n || !n.at) { box.hidden = true; return; }
+      let s = Math.max(0, Math.round((n.at - Date.now()) / 1000));
+      box.hidden = false;
+      box.innerHTML = s ? `${L('Próximo power en', 'Next power in')} <b>${(s / 86400 | 0) ? (s / 86400 | 0) + 'd ' : ''}${pad2(s % 86400 / 3600 | 0)}:${pad2(s % 3600 / 60 | 0)}:${pad2(s % 60)}</b>` : `<b>${L('¡Ya salió!', 'Out now!')}</b>`;
+    },
+  },
+
+  radio: {
+    render(el) {
+      el.classList.toggle('on', S.playing);
+      el.classList.toggle('real', S.playing && !!analyser);
+      el.innerHTML = `<div class="pad"><button class="rd-play" aria-label="${S.playing ? L('Pausar radio', 'Pause radio') : L('Escuchar radio', 'Play radio')}">${S.playing ? '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'}</button>
+        <div class="rd-txt"><span class="lab">${L('Sonando ahora', 'Now playing')}</span><div class="rd-song"><span></span></div><div class="rd-hint">${S.playing ? L('Toca para pausar', 'Tap to pause') : L('Toca para escuchar aquí', 'Tap to listen here')}</div></div>
+        <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>`;
+      el.querySelector('.rd-play').onclick = () => toggleRadio();
+      this.song(el);
+    },
+    song(el) {
+      const box = el.querySelector('.rd-song'); if (!box) return;
+      const sp = box.firstElementChild; sp.textContent = S.song || L('La radio de la sala', 'The room radio');
+      box.classList.remove('long');
+      requestAnimationFrame(() => { if (sp.scrollWidth > box.clientWidth + 4) { box.classList.add('long'); box.style.setProperty('--d', Math.max(8, sp.scrollWidth / 28) + 's'); } });
+    },
+  },
+
+  hora: {
+    render(el) {
+      el.innerHTML = `<div class="pad"><span class="lab" id="hrL"></span><div class="big" id="hrT"></div><div class="sub" id="hrD"></div><div class="zones" id="hrZ"></div></div>`;
+      this.tick(el);
+    },
+    tick(el) {
+      const now = new Date(), loc = S.lang === 'en' ? 'en-US' : 'es';
+      const t = el.querySelector('#hrT'); if (!t) return;
+      t.textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+      const hr = now.getHours();
+      el.querySelector('#hrL').textContent = hr >= 5 && hr < 12 ? L('Buenos días', 'Good morning') : hr >= 12 && hr < 19 ? L('Buenas tardes', 'Good afternoon') : L('Buenas noches', 'Good evening');
+      el.querySelector('#hrD').textContent = now.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'short' });
+      const zs = ZONES.slice(0, el.clientHeight >= 200 ? 4 : el.clientHeight >= 140 ? 2 : 0);
+      el.querySelector('#hrZ').innerHTML = zs.map(([code, tz]) => `<span>${esc(code.toUpperCase())}<b>${esc(new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz }).format(now))}</b></span>`).join('');
+    },
+  },
+
+  cuenta: {
+    render(el) {
+      el.classList.add('cd');
+      el.innerHTML = `<div class="pad"><span class="lab" id="cdL"></span><div class="big" id="cdB"></div><div class="sub num" id="cdS"></div></div>`;
+      this.tick(el);
+    },
+    tick(el) {
+      const b = el.querySelector('#cdB'); if (!b) return;
+      const T = countTarget(), ms = T.at - Date.now();
+      el.querySelector('#cdL').textContent = T.name;
+      if (ms <= 0) { b.textContent = L('¡Hoy!', 'Today!'); el.querySelector('#cdS').textContent = ''; return; }
+      const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+      if (d > 0) { b.innerHTML = `${d}<small>${d === 1 ? L('día', 'day') : L('días', 'days')}</small>`; el.querySelector('#cdS').textContent = `${pad2(h)}:${pad2(m)}:${pad2(s)}`; }
+      else { b.innerHTML = `${pad2(h)}:${pad2(m)}<small>h</small>`; el.querySelector('#cdS').textContent = `${pad2(s)} ${L('seg', 'sec')}`; }
+    },
+  },
+
+  combo: {
+    render(el) {
+      el.innerHTML = `<div class="pad center"><span class="lab" style="align-self:flex-start">${L('Combo al azar', 'Random combo')}</span><div class="media copyable" id="cbArt" role="button" tabindex="0" aria-label="${L('Otro combo', 'Another combo')}"><div class="strip" id="cbS"></div></div><div class="code copyable" id="cbC" role="button" tabindex="0" title="${L('Toca para copiar', 'Tap to copy')}">…</div></div>`;
+      const next = () => this.load(el);
+      el.querySelector('#cbArt').onclick = next;
+      el.querySelector('#cbArt').onkeydown = e => { if (e.key === 'Enter') next(); };
+      const cp = () => { const c = el.querySelector('#cbC').dataset.code; if (c) copy(`(${c})`); };
+      el.querySelector('#cbC').onclick = cp;
+      el.querySelector('#cbC').onkeydown = e => { if (e.key === 'Enter') cp(); };
+      if (S.combo) this.show(el, S.combo); else this.load(el);
+    },
+    load(el) {
+      J(`${API}/smilies/random`).then(j => { const c = j && j.code_str; if (c) { S.combo = c; this.show(el, c); } }).catch(() => { });
+    },
+    show(el, code) {
+      const s = el.querySelector('#cbS'), c = el.querySelector('#cbC'); if (!s) return;
+      const box = el.querySelector('#cbArt'), size = Math.round(Math.min(box.clientWidth * .7, box.clientHeight * .92)) || 60;
+      strip(s, `https://xatblog.net/ms_assets/sm2/${md5(code)}.png`, size);
+      c.textContent = `(${code})`; c.dataset.code = code;
+    },
+  },
+
+  pawn: {
+    render(el) {
+      el.innerHTML = `<div class="pad center"><span class="lab" style="align-self:flex-start">${L('Pawn activo', 'Active pawn')}</span><div class="media copyable" id="pwM" role="button" tabindex="0" title="${L('Toca para copiar', 'Tap to copy')}"><img id="pwI" alt=""></div><div class="code" id="pwC">…</div></div>`;
+      const cp = () => { const p = this.cur; if (p) copy(p.hat); };
+      el.querySelector('#pwM').onclick = cp;
+      el.querySelector('#pwM').onkeydown = e => { if (e.key === 'Enter') cp(); };
+      this.show(el);
+    },
+    show(el) {
+      const list = S.pawns; if (!list || !list.length || !el.isConnected) return;
+      const p = this.cur = list[(S.pawnIdx = ((S.pawnIdx ?? Math.floor(Math.random() * list.length)) + 1) % list.length)];
+      const img = el.querySelector('#pwI'); img.classList.add('out');
+      setTimeout(() => { img.onload = () => img.classList.remove('out'); img.onerror = () => { img.classList.remove('out'); this.show(el); }; img.src = pawnImg(p.img); el.querySelector('#pwC').textContent = p.hat; img.alt = p.hat; }, 250);
+    },
+  },
+
+  probador: {
+    render(el) {
+      el.innerHTML = `<div class="pad"><div class="pr-prev"><img id="prI" alt=""></div><div class="pr-main"><span class="lab">${L('Prueba un pawn', 'Try a pawn')}</span>
+        <input id="prN" maxlength="18" placeholder="${L('Tu nombre', 'Your name')}" aria-label="${L('Tu nombre', 'Your name')}" autocomplete="off" spellcheck="false">
+        <div class="pr-row"><button data-d="-1" aria-label="${L('Pawn anterior', 'Previous pawn')}">‹</button><button data-d="1" aria-label="${L('Pawn siguiente', 'Next pawn')}">›</button><span class="pr-name" id="prV"></span><button id="prC" style="margin-left:auto">${L('Copiar', 'Copy')}</button></div></div></div>`;
+      el.classList.add('pr');
+      const inp = el.querySelector('#prN'); inp.value = S.prName || '';
+      inp.oninput = () => { S.prName = inp.value; this.show(el); };
+      ['keydown', 'keyup', 'keypress'].forEach(ev => inp.addEventListener(ev, e => e.stopPropagation()));
+      el.querySelector('.pr-row').onclick = e => { const b = e.target.closest('button[data-d]'); if (!b || !S.pawns) return; S.prIdx = ((S.prIdx || 0) + +b.dataset.d + S.pawns.length) % S.pawns.length; this.show(el); };
+      el.querySelector('#prC').onclick = () => { const p = S.pawns && S.pawns[S.prIdx || 0]; if (p) copy(p.hat); };
+      this.show(el);
+    },
+    show(el) {
+      const list = S.pawns; if (!list || !list.length || !el.isConnected) return;
+      const p = list[S.prIdx || 0];
+      const img = el.querySelector('#prI'); if (img.dataset.c !== p.img) { img.dataset.c = p.img; img.src = pawnImg(p.img); img.alt = p.hat; }
+      el.querySelector('#prV').textContent = S.prName || L('Tu nombre', 'Your name');
+    },
+  },
+
+  nota: {
+    render(el) {
+      el.classList.add('nt');
+      el.innerHTML = `<div class="pad"><span class="lab">${ROOM ? esc(ROOM) : L('Mensaje de la sala', 'Room message')}</span><p></p></div>`;
+      this.show(el);
+    },
+    show(el) {
+      const p = el.querySelector('p'); if (!p) return;
+      const list = (MSG || L('¡Bienvenido! Ponte cómodo y trata bien a todos.', 'Welcome! Make yourself at home and be kind to everyone.')).split('|').map(x => x.trim()).filter(Boolean);
+      S.ntIdx = ((S.ntIdx ?? -1) + 1) % list.length;
+      if (list.length < 2 || !p.textContent) { p.textContent = list[S.ntIdx]; return; }
+      p.style.transition = 'opacity .4s'; p.style.opacity = 0;
+      setTimeout(() => { p.textContent = list[S.ntIdx]; p.style.opacity = 1; }, 380);
+    },
+  },
+
+  tips: {
+    list: () => [
+      L('Nunca compartas tu contraseña: nadie del staff de xat te la va a pedir.', 'Never share your password: xat staff will never ask for it.'),
+      L('No existen generadores de xats ni de days gratis.', 'There are no free xats or days generators.'),
+      L('Desconfía de los links que prometen powers regalados.', 'Be wary of links that promise free powers.'),
+      L('Antes de un trade, revisa el precio fairtrade.', 'Before a trade, check the fairtrade price.'),
+      L('Si alguien te molesta, ignóralo o avisa a un moderador.', 'If someone bothers you, ignore them or tell a moderator.'),
+    ],
+    render(el) {
+      el.classList.add('tp');
+      el.innerHTML = `<div class="pad"><span class="lab">${L('Consejo', 'Tip')}</span><p></p></div>`;
+      this.show(el);
+    },
+    show(el) {
+      const p = el.querySelector('p'); if (!p) return;
+      const arr = this.list(); S.tipIdx = ((S.tipIdx ?? -1) + 1) % arr.length;
+      p.classList.add('out'); setTimeout(() => { p.textContent = arr[S.tipIdx]; p.classList.remove('out'); }, p.textContent ? 380 : 0);
+    },
+  },
+};
+WIDGETS.precio = {
+  render(el) {
+    el.classList.add('pc');
+    el.innerHTML = `<div class="pad"><span class="lab">${L('¿Cuánto vale?', 'What is it worth?')}</span>
+      <input id="pcQ" placeholder="${L('Escribe un power', 'Type a power')}" aria-label="${L('Nombre del power', 'Power name')}" autocomplete="off" spellcheck="false" maxlength="24">
+      <div class="pc-res" id="pcR" aria-live="polite"></div></div>`;
+    const q = el.querySelector('#pcQ'); q.value = S.pcQ || '';
+    q.oninput = () => { S.pcQ = q.value; this.show(el); };
+    ['keydown', 'keyup', 'keypress'].forEach(ev => q.addEventListener(ev, e => e.stopPropagation()));
+    this.show(el);
+  },
+  show(el) {
+    const box = el.querySelector('#pcR'); if (!box) return;
+    const all = S.allPrices, q = (S.pcQ || '').trim().toLowerCase().replace(/[()]/g, '');
+    if (!all) { box.innerHTML = `<span>${L('Cargando precios…', 'Loading prices…')}</span>`; return; }
+    const p = q ? (all.find(x => x.name.toLowerCase() === q) || all.find(x => x.name.toLowerCase().startsWith(q)) || all.find(x => x.name.toLowerCase().includes(q))) : all[0];
+    if (!p) { box.innerHTML = `<span>${L('No encontré ese power', 'No power with that name')}</span>`; return; }
+    const ft = +p.fairtrade_max_xats > 0;
+    box.innerHTML = `<img alt="" src="https://xat.com/images/smw/${encodeURIComponent(p.name)}.png" onerror="this.style.visibility='hidden'"><div style="min-width:0"><b>${esc(p.name)}</b>
+      <span>${ft ? `<em>${nf(p.fairtrade_min_xats)}–${nf(p.fairtrade_max_xats)} xats</em> · ${nf(p.fairtrade_min_days)}–${nf(p.fairtrade_max_days)} ${L('días', 'days')}` : `${L('Tienda', 'Store')}: <em>${esc(p.store_price && p.store_price !== 'unknown' ? p.store_price : '—')}</em>`}</span></div>`;
+  },
+};
+
+WIDGETS.memoria = {
+  render(el) {
+    el.classList.add('mm');
+    el.innerHTML = `<div class="pad"><div class="mm-top"><span class="lab">${L('Memoria de smileys', 'Smiley memory')}</span><span class="n" id="mmN"></span></div><div class="mm-grid" id="mmG"></div></div>
+      <div class="mm-win"><b id="mmW"></b><button id="mmA">${L('Otra vez', 'Play again')}</button></div>`;
+    el.querySelector('#mmA').onclick = () => this.deal(el);
+    el.querySelector('#mmG').onclick = e => this.flip(el, e.target.closest('.mm-c'));
+    this.deal(el);
+  },
+  deal(el) {
+    const base = (S.memSm && S.memSm.length >= 6 ? S.memSm : ['smile', 'biggrin', 'wink', 'cool', 'tongue', 'mad', 'crying', 'confused', 'redface', 'eek']).slice();
+    for (let i = base.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [base[i], base[k]] = [base[k], base[i]]; }
+    const pick = base.slice(0, 6), deck = [...pick, ...pick];
+    for (let i = deck.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [deck[i], deck[k]] = [deck[k], deck[i]]; }
+    const g = el.querySelector('#mmG'), narrow = el.clientWidth < el.clientHeight * .8;
+    g.style.setProperty('--mc', narrow ? 3 : 4); g.style.setProperty('--mr', narrow ? 4 : 3);
+    g.innerHTML = deck.map((s, i) => `<button class="mm-c" data-s="${esc(s)}" aria-label="${L('Carta', 'Card')} ${i + 1}"><div><span class="b"></span><span class="f"><i class="strip"></i></span></div></button>`).join('');
+    el.classList.remove('won');
+    this.st = { open: [], moves: 0, done: 0, lock: false };
+    this.count(el);
+  },
+  count(el) { el.querySelector('#mmN').textContent = `${this.st.moves} ${L('jugadas', 'moves')}`; },
+  flip(el, c) {
+    const st = this.st;
+    if (!c || st.lock || c.classList.contains('up') || c.classList.contains('ok')) return;
+    c.classList.add('up');
+    const face = c.querySelector('.strip');
+    if (!face.style.backgroundImage) strip(face, smStrip(c.dataset.s), Math.round(c.clientHeight * .78) || 40);
+    st.open.push(c);
+    if (st.open.length < 2) return;
+    st.moves++; this.count(el);
+    const [a, b] = st.open; st.open = [];
+    if (a.dataset.s === b.dataset.s) {
+      a.classList.add('ok'); b.classList.add('ok'); st.done++;
+      if (st.done === 6) { el.querySelector('#mmW').textContent = L(`¡Listo en ${st.moves} jugadas!`, `Done in ${st.moves} moves!`); setTimeout(() => el.classList.add('won'), 450); }
+    } else {
+      st.lock = true;
+      setTimeout(() => { a.classList.remove('up'); b.classList.remove('up'); st.lock = false; }, 750);
+    }
+  },
+};
+
+const each = (k, fn) => placed.filter(p => p.k === k && p.el && p.el.isConnected).forEach(p => fn(p.el));
+
+// ---------- hora en otros países ----------
+const TZ = { pe: 'America/Lima', mx: 'America/Mexico_City', ar: 'America/Argentina/Buenos_Aires', co: 'America/Bogota', cl: 'America/Santiago', ve: 'America/Caracas', ec: 'America/Guayaquil', bo: 'America/La_Paz', uy: 'America/Montevideo', py: 'America/Asuncion', br: 'America/Sao_Paulo', do: 'America/Santo_Domingo', gt: 'America/Guatemala', cr: 'America/Costa_Rica', pa: 'America/Panama', sv: 'America/El_Salvador', hn: 'America/Tegucigalpa', ni: 'America/Managua', pr: 'America/Puerto_Rico', cu: 'America/Havana', es: 'Europe/Madrid', us: 'America/New_York', uk: 'Europe/London', pt: 'Europe/Lisbon', it: 'Europe/Rome', fr: 'Europe/Paris', de: 'Europe/Berlin', tr: 'Europe/Istanbul', ph: 'Asia/Manila' };
+const ZONES = (Q.get('z') || 'mx,ar').split(',').map(z => z.trim().toLowerCase()).filter(z => TZ[z]).slice(0, 4).map(z => [z, TZ[z]]);
+
+// ---------- cuenta regresiva ----------
+const EVENTS = { navidad: ['Navidad', 'Christmas', 12, 25], anio: ['Año Nuevo', 'New Year', 1, 1], valentin: ['San Valentín', "Valentine's Day", 2, 14], halloween: ['Halloween', 'Halloween', 10, 31] };
+function nextOf(m, d) { const now = new Date(); let t = new Date(now.getFullYear(), m - 1, d); if (t.getTime() + 864e5 <= now.getTime()) t = new Date(now.getFullYear() + 1, m - 1, d); return t; }
+function countTarget() {
+  const ev = (Q.get('ev') || 'auto').toLowerCase();
+  const custom = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ev);
+  if (custom) return { at: new Date(+custom[1], custom[2] - 1, +custom[3]).getTime(), name: (Q.get('evn') || L('Cuenta regresiva', 'Countdown')).slice(0, 26) };
+  if (EVENTS[ev]) { const e = EVENTS[ev]; return { at: nextOf(e[2], e[3]).getTime(), name: L(e[0], e[1]) }; }
+  // auto: la fecha especial más cercana
+  const best = Object.values(EVENTS).map(e => ({ at: nextOf(e[2], e[3]).getTime(), name: L(e[0], e[1]) })).sort((a, b) => a.at - b.at)[0];
+  return best;
+}
+
+// ---------- radio ----------
+// Si la radio permite leer su sonido (Zeno sí), el borde de luz y las barras siguen la música de verdad.
+let audio = null, actx = null, analyser = null, freq = null, triedPlain = false;
+function makeAudio(withAnalyser) {
+  const a = new Audio();
+  a.preload = 'none';
+  if (withAnalyser) {
+    a.crossOrigin = 'anonymous';
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const src = actx.createMediaElementSource(a);
+      analyser = actx.createAnalyser(); analyser.fftSize = 64; analyser.smoothingTimeConstant = .72;
+      src.connect(analyser); analyser.connect(actx.destination);
+      freq = new Uint8Array(analyser.frequencyBinCount);
+    } catch (e) { analyser = null; }
+  } else analyser = null;
+  a.addEventListener('error', () => {
+    if (!S.playing) return;
+    if (analyser && !triedPlain) { triedPlain = true; audio = makeAudio(false); audio.src = radioUrl; audio.play().catch(stopFail); redrawRadio(); return; }
+    stopFail();
+  });
+  return a;
+}
+function stopFail() { S.playing = false; document.documentElement.style.setProperty('--lvl', 0); redrawRadio(); toast(L('No se pudo reproducir la radio', 'The radio could not play')); }
+const redrawRadio = () => each('radio', el => WIDGETS.radio.render(el));
+function toggleRadio() {
+  if (!radioUrl) return;
+  if (S.playing) {
+    audio.pause(); audio.removeAttribute('src'); audio.load(); S.playing = false;
+    document.documentElement.style.setProperty('--lvl', 0); redrawRadio(); return;
+  }
+  if (!audio) audio = makeAudio(!triedPlain);
+  if (actx && actx.state === 'suspended') actx.resume();
+  audio.src = radioUrl; S.playing = true;
+  audio.play().catch(() => { });
+  redrawRadio(); viz();
+}
+function viz() {
+  if (!S.playing || !analyser) return;
+  if (analyser && freq) {
+    analyser.getByteFrequencyData(freq);
+    const bands = [1, 3, 6, 10, 15].map(i => freq[i] / 255);
+    let sum = 0; for (let i = 0; i < 10; i++) sum += freq[i];
+    document.documentElement.style.setProperty('--lvl', Math.min(1, sum / 10 / 255 * 1.15).toFixed(3));
+    each('radio', el => { el.classList.add('real'); el.querySelectorAll('.eq i').forEach((b, k) => { b.style.height = (5 + bands[k] * 21).toFixed(1) + 'px'; }); });
+  }
+  requestAnimationFrame(viz);
+}
+function setSong(t) {
+  t = String(t || '').trim(); if (!t || t === S.song) return;
+  S.song = t.slice(0, 120); each('radio', el => WIDGETS.radio.song(el));
+}
+function radioMeta() {
+  if (!radioUrl) return;
+  let u; try { u = new URL(radioUrl); } catch (e) { return; }
+  if (/(^|\.)zeno\.fm$/.test(u.hostname) && window.EventSource) {
+    const m = u.pathname.split('/').filter(Boolean).pop();
+    if (!m) return;
+    const es = new EventSource('https://api.zeno.fm/mounts/metadata/subscribe/' + encodeURIComponent(m));
+    es.onmessage = e => { try { setSong(JSON.parse(e.data).streamTitle); } catch (x) { } };
+    return;
+  }
+  const ice = () => J(u.origin + '/status-json.xsl').then(j => { let s = j.icestats && j.icestats.source; if (Array.isArray(s)) s = s.find(x => x.listenurl && x.listenurl.includes(u.pathname)) || s[0]; if (s) setSong(s.title || ''); });
+  const shout = () => J(u.origin + '/stats?json=1').then(j => setSong(j.songtitle || ''));
+  const poll = () => ice().catch(() => shout().catch(() => { }));
+  poll(); every(30000, poll);
+}
+
+// ---------- datos de xat ----------
+function loadData() {
+  {
+    J(`${API}/prices`).then(j => {
+      const all = (j && j.prices || []).filter(p => p && p.name).sort((a, b) => b.id - a.id);
+      if (!all.length) return;
+      S.allPrices = all; S.prices = all.slice(0, 5); S.tick = all.slice(0, 8);
+      each('nuevo', el => WIDGETS.nuevo.fill(el));
+      each('precio', el => WIDGETS.precio.show(el));
+      ticker(S.tick);
+    }).catch(() => { });
+    J(`${API}/countdown`).then(j => {
+      if (j && j.status_code === 'counting' && +j.remaining_int > 0) { S.next = { at: Date.now() + (+j.remaining_int) * 1000, name: j.power_info && j.power_info.name }; each('nuevo', el => WIDGETS.nuevo.next(el)); }
+    }).catch(() => { });
+  }
+  if (PLAN.some(p => p.k === 'memoria')) {
+    const free = () => J('https://xat.com/web_gear/chat/pow2.php').then(p2 => {
+      const t = (p2.find(x => x[0] === 'topsh') || [])[1] || {};
+      const sm = Object.keys(t).filter(k => +t[k] === 0 && /^[a-z0-9]+$/i.test(k));
+      if (sm.length >= 6) { S.memSm = sm; each('memoria', el => { if (!WIDGETS.memoria.st || !WIDGETS.memoria.st.moves) WIDGETS.memoria.deal(el); }); }
+    }).catch(() => { });
+    J('https://illuxat.com/api/latestpower').then(j => {
+      const sm = ((j && j.data && j.data.latest && j.data.latest.Smileys) || []).filter(x => /^[a-z0-9]+$/i.test(x));
+      if (sm.length >= 6) { S.memSm = sm; each('memoria', el => { if (!WIDGETS.memoria.st || !WIDGETS.memoria.st.moves) WIDGETS.memoria.deal(el); }); } else free();
+    }).catch(free);
+  }
+  if (PLAN.some(p => p.k === 'pawn' || p.k === 'probador')) {
+    J(`${API}/activepawns`).then(j => {
+      const list = (j && j.data || []).filter(x => x && x.hat && x.name).map(x => ({ hat: x.hat, img: x.name, power: x.power && x.power.name || '' }));
+      if (!list.length) return;
+      for (let i = list.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [list[i], list[k]] = [list[k], list[i]]; }
+      S.pawns = list;
+      each('pawn', el => WIDGETS.pawn.show(el));
+      each('probador', el => WIDGETS.probador.show(el));
+    }).catch(() => { });
+  }
+}
+function ticker(list) {
+  const items = list.map(p => `<span><b>${esc(p.name)}</b>${esc(priceTxt(p))}${dmy(p.released) && (Date.now() - dmy(p.released)) < 7 * 864e5 ? ` <i>· ${L('nuevo', 'new')}</i>` : ''}</span>`).join('');
+  const tr = $('track'); tr.innerHTML = items + items;
+  requestAnimationFrame(() => tr.style.setProperty('--dur', Math.max(20, tr.scrollWidth / 2 / 32) + 's'));
+}
+
+// ---------- barra: ocultar, idioma y color ----------
+function barTexts() {
+  $('roomTxt').textContent = ROOM || 'xHaz widgets';
+  $('bHide').setAttribute('aria-label', S.hidden ? L('Mostrar widgets', 'Show widgets') : L('Ocultar widgets', 'Hide widgets'));
+  $('bHide').title = $('bHide').getAttribute('aria-label');
+  $('bHide').setAttribute('aria-pressed', S.hidden);
+  $('bLang').textContent = S.lang === 'en' ? 'ES' : 'EN';
+  $('bLang').setAttribute('aria-label', L('Cambiar a inglés', 'Switch to Spanish'));
+  $('bTheme').setAttribute('aria-label', L('Cambiar color', 'Change color'));
+  $('bLink').setAttribute('aria-label', L('Copiar el link de la sala', 'Copy the room link'));
+  $('bLink').title = $('bLink').getAttribute('aria-label');
+  $('bTheme').title = $('bTheme').getAttribute('aria-label');
+  $('show').textContent = L('Mostrar widgets', 'Show widgets');
+  $('demoTxt').textContent = L('Aquí va el chat de xat', 'The xat chat goes here');
+  $('dban').textContent = L('Banner de xat', 'xat banner');
+  document.documentElement.lang = S.lang;
+}
+function setHidden(h) {
+  S.hidden = h; body.classList.toggle('hid', h); barTexts();
+  $('show').style.display = h && !G.wide ? 'block' : 'none';
+}
+$('bHide').onclick = () => setHidden(!S.hidden);
+$('show').onclick = () => setHidden(false);
+$('bLang').onclick = () => { S.lang = S.lang === 'en' ? 'es' : 'en'; barTexts(); layout(); if (S.tick) ticker(S.tick); };
+// si el nombre de la sala es un link de xat, el botón lo copia para compartirla
+const roomLink = (() => { const m = /^(?:https?:\/\/)?(?:www\.)?xat\.com\/([A-Za-z0-9_]{1,40})\/?$/i.exec(ROOM); return m ? `https://xat.com/${m[1]}` : ''; })();
+if (roomLink) { $('bLink').hidden = false; $('bLink').onclick = () => copy(roomLink); }
+$('bTheme').onclick = () => { S.theme = (S.theme + 1) % THEMES.length; applyTheme(); };
+
+// ---------- fondo animado (opcional) ----------
+async function background() {
+  const style = Q.get('f'); if (!style) return;
+  let mod; try { mod = await import('../../tools/assets/art.js'); } catch (e) { return; }
+  const { STYLES, PALETTES } = mod; if (!STYLES[style]) return;
+  body.classList.add('art');
+  const cv = $('bg'), ctx = cv.getContext('2d');
+  const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
+  size(); addEventListener('resize', size);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = -1e9;
+  const draw = t => {
+    if (!document.hidden && t - last >= 40) {
+      last = t;
+      const pal = PALETTES[THEMES[S.theme][3]] || PALETTES.noche;
+      STYLES[style].draw(ctx, cv.width, cv.height, still ? .3 : (t / 16000) % 1, { bg: pal[0], c: [pal[1], pal[2], pal[3]], density: .5, speed: 1, seed: 7 });
+    }
+    if (!still) requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+  if (still) setTimeout(() => draw(1e9), 50);
+}
+
+// ---------- arranque ----------
+if (Q.get('demo') === '1' || window.top === window) body.classList.add('demo');
+barTexts();
+layout();
+loadData();
+radioMeta();
+background();
+requestAnimationFrame(() => requestAnimationFrame(() => body.classList.add('ready')));
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); });
+every(1000, () => { each('hora', el => WIDGETS.hora.tick(el)); each('cuenta', el => WIDGETS.cuenta.tick(el)); if (S.next) each('nuevo', el => WIDGETS.nuevo.next(el)); });
+every(7000, () => each('pawn', el => WIDGETS.pawn.show(el)));
+every(9000, () => each('tips', el => WIDGETS.tips.show(el)));
+if (MSG.includes('|')) every(8000, () => each('nota', el => WIDGETS.nota.show(el)));
+every(30000, () => each('combo', el => WIDGETS.combo.load(el)));
+every(15 * 60000, loadData);
+</script>
+</body>
+</html>

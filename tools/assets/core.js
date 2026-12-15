@@ -31,6 +31,8 @@ export const TOOLS = [
       how: [['Busca o toca uno', 'Search or tap one'], ['Mira qué powers usa', 'See which powers it uses'], ['Copia el código', 'Copy the code']] },
   ] },
   { g: ['Tu sala', 'Your room'], items: [
+    { id: 'widgets', es: 'Widgets para tu sala', en: 'Widgets for your room', ready: true,
+      how: [['Elige tus widgets', 'Pick your widgets'], ['Ponle tu nombre, radio y color', 'Add your name, radio and color'], ['Pega el link en xatframe', 'Paste the link in xatframe']] },
     { id: 'outer', es: 'Outer con nieve', en: 'Outer with snow', ready: true },
     { id: 'repros', es: 'Repros para tu sala', en: 'Players for your room', ready: true,
       how: [['Pega el link de tu radio', 'Paste your radio link'], ['Elige un diseño', 'Pick a design'], ['Descarga el archivo', 'Download the file']] },
