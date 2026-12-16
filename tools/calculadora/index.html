@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de powers · xHaz Tools</title>
+<meta name="description" content="Suma el precio fairtrade de powers de xat: sueltos, colecciones, todos los épicos o un everypower completo, y quita grupos para armar lo que quieras.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+.res{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto}
+.res button,.row-p{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:7px 9px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--ink);color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.res button:hover,.res button:focus-visible{border-color:#4a5296}
+.res img,.row-p img{width:28px;height:28px;object-fit:contain}
+.res small,.row-p small{color:var(--mute);font-size:12px}
+.gs{display:flex;flex-wrap:wrap;gap:6px}
+.gs .chip[aria-pressed="true"]{border-color:var(--blue);background:#1f2a5c;color:#fff}
+.gs .chip[data-part="true"]{border-color:#4a5296}
+.gs .chip small{color:var(--mute);margin-left:4px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.tot{display:flex;flex-direction:column;gap:6px;padding:22px 22px 18px;border-radius:var(--r-lg);border:1px solid var(--line);background:radial-gradient(120% 140% at 0% 0%,#22306b,var(--panel) 60%)}
+.tot .lbl{font-size:13px;color:var(--mute)}
+.tot .name{font-size:15px;font-weight:600;color:var(--text)}
+.tot .big{font:800 clamp(34px,5vw,56px)/1 "Barlow Condensed",Outfit,system-ui,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.tot .big small{font-size:.42em;font-weight:700;color:var(--peach);margin-left:6px}
+.tot .days{font:700 20px/1.2 "Barlow Condensed",Outfit,system-ui,sans-serif;color:#cfd3f5}
+.tot .warn{font-size:13px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.list{display:flex;flex-direction:column;gap:4px}
+.row-p{cursor:default;grid-template-columns:28px 1fr auto auto}
+.row-p b{font-weight:600}
+.row-p .x{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.row-p .x:hover{color:#fff;border-color:#4a5296}
+.tag{font-size:11px;padding:1px 6px;border-radius:999px;background:#2b2f5a;color:#cfd3f5;margin-left:6px}
+.empty{color:var(--mute);font-size:14px;padding:12px 2px}
+</style>
+</head>
+<body>
+<header class="top"></header>
+<main>
+  <div class="head">
+    <h1 data-en="Power calculator">Calculadora de powers</h1>
+    <p data-en="How much does what you want cost? Add single powers, collections, all the epics or a full everypower, at fairtrade prices.">¿Cuánto cuesta lo que quieres? Suma powers sueltos, colecciones, todos los épicos o un everypower completo, con precios fairtrade.</p>
+  </div>
+
+  <div class="work">
+    <aside class="controls" aria-label="Opciones">
+      <div class="group">
+        <span class="gt" data-en="Add a power">Agregar un power</span>
+        <input type="search" id="q" placeholder="Escribe el nombre, ej: namegrad" data-en-ph="Type the name, e.g. namegrad" autocomplete="off" spellcheck="false">
+        <div class="res" id="res"></div>
+      </div>
+      <div class="group">
+        <span class="gt" data-en="Groups">Grupos</span>
+        <p class="hint" data-en="Tap a group to add it. If it is already complete, tapping it removes it: that is how you get “everypower without epics”.">Toca un grupo para sumarlo. Si ya está completo, tocarlo lo quita: así armas «everypower sin épicos».</p>
+        <div class="gs" id="gs"></div>
+      </div>
+      <div class="group">
+        <span class="gt" data-en="Collections">Colecciones</span>
+        <div class="gs" id="cs"></div>
+      </div>
+      <div class="group">
+        <span class="gt" data-en="Ready-made">Listas para usar</span>
+        <div class="presets" id="pre"></div>
+        <button class="btn ghost" id="clear" data-en="Start over">Empezar de cero</button>
+      </div>
+    </aside>
+
+    <section class="stage" aria-label="Resultado">
+      <div class="tot" aria-live="polite">
+        <span class="name" id="tName"></span>
+        <span class="big" id="tX">0<small>xats</small></span>
+        <span class="days" id="tD"></span>
+        <span class="lbl" id="tN"></span>
+        <span class="warn" id="tW"></span>
+        <div class="acts">
+          <button class="btn" id="cpText" data-en="Copy summary">Copiar resumen</button>
+          <button class="btn ghost" id="cpLink" data-en="Copy link">Copiar link</button>
+        </div>
+      </div>
+      <div class="note">
+        <span class="gt" style="display:block;margin-bottom:8px" id="lTitle"></span>
+        <div class="list" id="list"></div>
+      </div>
+      <p class="hint" data-en="Prices come from xatblog and are an estimate: in a real trade they can change. Powers without fairtrade use the store price.">Los precios vienen de xatblog y son una referencia: en un trade real pueden variar. Los powers sin fairtrade usan el precio de la tienda.</p>
+    </section>
+  </div>
+</main>
+<footer class="foot"></footer>
+
+<script type="module">
+import { shell, L, copy, toast } from '../assets/core.js';
+import { API_PRICES, priceOf, groups, total, find, buyable } from '../assets/calc.js';
+shell('calculadora');
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const nf = n => Math.round(n).toLocaleString(document.documentElement.lang === 'en' ? 'en' : 'es');
+const icon = n => `https://xat.com/images/smw/${encodeURIComponent(n)}.png`;
+const S = { all: [], G: [], sel: new Set(), ops: [], showAll: false };
+
+// ---------- qué está elegido: se guarda como pasos (sumar/quitar) para poder compartirlo ----------
+function apply(op) {
+  const minus = op.startsWith('-'), key = minus ? op.slice(1) : op;
+  let ids = [];
+  if (key.startsWith('p')) ids = [key.slice(1)];
+  else { const g = S.G.find(x => x.k === key); if (g) ids = g.members().map(p => String(p.id)); }
+  for (const id of ids) minus ? S.sel.delete(id) : S.sel.add(id);
+}
+function act(op) {
+  S.ops.push(op); apply(op);
+  // si lo quitado y lo sumado se anulan, no hace falta guardar ambos pasos
+  if (S.ops.length > 40) { S.ops = [...S.sel].map(id => 'p' + id); }
+  draw();
+}
+function groupState(g) {
+  const ids = g.members().map(p => String(p.id));
+  const inSel = ids.filter(id => S.sel.has(id)).length;
+  return { all: ids.length > 0 && inSel === ids.length, part: inSel > 0 && inSel < ids.length, n: ids.length };
+}
+function toggleGroup(k) { const g = S.G.find(x => x.k === k); if (!g) return; act(groupState(g).all ? '-' + k : k); }
+
+// nombre legible de lo elegido
+function title() {
+  if (!S.sel.size) return L('Nada elegido todavía', 'Nothing chosen yet');
+  const parts = [];
+  for (const op of S.ops) {
+    const minus = op.startsWith('-'), key = minus ? op.slice(1) : op;
+    const g = S.G.find(x => x.k === key);
+    const name = g ? L(g.es, g.en) : (S.all.find(p => String(p.id) === key.slice(1)) || {}).name || '';
+    if (!name) continue;
+    parts.push((minus ? L('sin ', 'without ') : (parts.length ? '+ ' : '')) + name);
+  }
+  return parts.join(' ').replace(/^./, c => c.toUpperCase()) || L('Tu selección', 'Your selection');
+}
+
+// ---------- dibujo ----------
+function drawGroups() {
+  $('gs').innerHTML = S.G.filter(g => !g.col).map(g => { const st = groupState(g); return `<button class="chip" data-g="${esc(g.k)}" aria-pressed="${st.all}" data-part="${st.part}">${esc(L(g.es, g.en))}<small>${st.n}</small></button>`; }).join('');
+  $('cs').innerHTML = S.G.filter(g => g.col).map(g => { const st = groupState(g); return `<button class="chip" data-g="${esc(g.k)}" aria-pressed="${st.all}" data-part="${st.part}">${esc(g.es)}<small>${st.n}</small></button>`; }).join('');
+}
+function draw() {
+  drawGroups();
+  const t = total(S.all, S.sel);
+  $('tName').textContent = title();
+  $('tX').innerHTML = t.n ? `${nf(t.min)}${t.max !== t.min ? '–' + nf(t.max) : ''}<small>xats</small>` : `0<small>xats</small>`;
+  $('tD').textContent = t.n ? L(`≈ ${nf(t.dmin)}${t.dmax !== t.dmin ? '–' + nf(t.dmax) : ''} días`, `≈ ${nf(t.dmin)}${t.dmax !== t.dmin ? '–' + nf(t.dmax) : ''} days`) : '';
+  $('tN').textContent = t.n === 1 ? L('1 power', '1 power') : L(`${nf(t.n)} powers`, `${nf(t.n)} powers`);
+  const w = [];
+  if (t.store.length) w.push(L(`${t.store.length} aún sin fairtrade: se usó el precio de tienda (${t.store.slice(0, 4).join(', ')}${t.store.length > 4 ? '…' : ''}).`, `${t.store.length} without fairtrade yet: store price used (${t.store.slice(0, 4).join(', ')}${t.store.length > 4 ? '…' : ''}).`));
+  if (t.none.length) w.push(L(`${t.none.length} sin ningún precio, no se cuentan (${t.none.slice(0, 4).join(', ')}${t.none.length > 4 ? '…' : ''}).`, `${t.none.length} with no price at all are not counted (${t.none.slice(0, 4).join(', ')}${t.none.length > 4 ? '…' : ''}).`));
+  $('tW').textContent = w.join(' ');
+  // lista, de más caro a más barato
+  const rows = S.all.filter(p => S.sel.has(String(p.id))).map(p => ({ p, pr: priceOf(p) })).sort((a, b) => (b.pr ? b.pr.max : -1) - (a.pr ? a.pr.max : -1));
+  $('lTitle').textContent = rows.length ? L(`Lo que estás sumando (${nf(rows.length)})`, `What you are adding (${nf(rows.length)})`) : L('Lo que estás sumando', 'What you are adding');
+  const shown = S.showAll ? rows : rows.slice(0, 60);
+  $('list').innerHTML = rows.length ? shown.map(({ p, pr }) => `<div class="row-p"><img src="${icon(p.name)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span><b>${esc(p.name)}</b>${pr && pr.src === 'store' ? `<span class="tag">${L('tienda', 'store')}</span>` : ''}<br><small>${esc(p.type || '')}</small></span><span>${pr ? `${nf(pr.min)}${pr.max !== pr.min ? '–' + nf(pr.max) : ''} xats` : L('sin precio', 'no price')}</span><button class="x" data-rm="${esc(p.id)}" aria-label="${L('Quitar', 'Remove')} ${esc(p.name)}">×</button></div>`).join('')
+    + (rows.length > shown.length ? `<button class="btn ghost" id="more">${L(`Ver los ${nf(rows.length - shown.length)} restantes`, `Show the other ${nf(rows.length - shown.length)}`)}</button>` : '')
+    : `<p class="empty">${L('Agrega un power o toca un grupo para empezar.', 'Add a power or tap a group to start.')}</p>`;
+  $('more') && ($('more').onclick = () => { S.showAll = true; draw(); });
+}
+function search() {
+  const r = find(S.all, $('q').value);
+  $('res').innerHTML = r.map(p => { const pr = priceOf(p), inS = S.sel.has(String(p.id)); return `<button data-add="${esc(p.id)}"${inS ? ' aria-pressed="true"' : ''}><img src="${icon(p.name)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(p.name)}<br><small>${pr ? `${nf(pr.min)}${pr.max !== pr.min ? '–' + nf(pr.max) : ''} xats` : L('sin precio', 'no price')}</small></span><span>${inS ? '✓' : '+'}</span></button>`; }).join('')
+    || ($('q').value.trim() ? `<p class="empty">${L('No encontré ese power.', 'No power with that name.')}</p>` : '');
+}
+
+// ---------- eventos ----------
+$('q').addEventListener('input', search);
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('res').querySelector('[data-add]'); if (b) b.click(); } });
+$('res').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (!b) return; const id = b.dataset.add; act(S.sel.has(id) ? '-p' + id : 'p' + id); search(); });
+for (const box of ['gs', 'cs']) $(box).addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) toggleGroup(b.dataset.g); });
+$('list').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) act('-p' + b.dataset.rm); });
+$('clear').onclick = () => { S.sel.clear(); S.ops = []; S.showAll = false; draw(); search(); };
+const PRESETS = [
+  [['Everypower sin épicos', 'Everypower without epics'], ['everypower', '-epicos']],
+  [['Épicos + colecciones', 'Epics + collections'], ['epicos', 'colecciones']],
+  [['Todos los épicos', 'All epics'], ['epicos']],
+  [['Everypower completo', 'Full everypower'], ['everypower']],
+];
+$('pre').innerHTML = PRESETS.map(([n], i) => `<button class="chip" data-p="${i}">${L(...n)}</button>`).join('');
+$('pre').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; S.sel.clear(); S.ops = []; S.showAll = false; for (const op of PRESETS[+b.dataset.p][1]) act(op); };
+const summary = () => { const t = total(S.all, S.sel); return `${title()}: ${nf(t.min)}${t.max !== t.min ? '–' + nf(t.max) : ''} xats (≈ ${nf(t.dmin)}${t.dmax !== t.dmin ? '–' + nf(t.dmax) : ''} ${L('días', 'days')}), ${nf(t.n)} powers.`; };
+$('cpText').onclick = () => S.sel.size ? copy(summary()) : toast(L('Primero elige algo', 'Choose something first'));
+$('cpLink').onclick = () => { const u = new URL(location.href.split('?')[0]); if (S.ops.length) u.searchParams.set('s', S.ops.join(',')); copy(u.href.replace(/%2C/g, ',')); };
+
+// ---------- datos ----------
+(async () => {
+  $('list').innerHTML = `<p class="empty">${L('Cargando precios…', 'Loading prices…')}</p>`;
+  try {
+    const j = await fetch(API_PRICES).then(r => r.json());
+    S.all = (j.prices || []).filter(buyable);
+    S.G = groups(S.all);
+  } catch (e) { $('list').innerHTML = `<p class="empty">${L('No se pudieron cargar los precios. Intenta de nuevo en un rato.', 'Prices could not be loaded. Try again in a while.')}</p>`; return; }
+  const s = new URLSearchParams(location.search).get('s');
+  if (s) for (const op of s.split(',').map(x => x.trim()).filter(Boolean).slice(0, 60)) { S.ops.push(op); apply(op); }
+  draw(); search();
+})();
+</script>
+</body>
+</html>

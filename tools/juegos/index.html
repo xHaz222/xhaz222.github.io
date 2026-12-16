@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juegos para eventos · xHaz Tools</title>
+<meta name="description" content="Juegos con ranking para eventos de xat: memoria de smileys, ¿de qué power es?, reflejos y Simón dice. Cada quien entra con su usuario de xat, sin contraseña.">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/juegos.css">
+<style>
+/* barra del evento */
+.ev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 18px;align-items:end;padding:18px;margin-bottom:22px;border-radius:var(--r-lg);border:1px solid var(--line);background:radial-gradient(120% 160% at 0% 0%,#22306b,var(--panel) 62%)}
+.ev label.f{font-size:13px}
+.ev .key{font-size:12px;color:var(--mute);margin-top:6px}
+.ev .key b{color:var(--text);font-weight:600}
+.ev .acts{display:flex;flex-wrap:wrap;gap:8px}
+.ev .me{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.ev .me img{width:26px;height:26px;border-radius:7px;object-fit:cover}
+.ev .me b{color:var(--text)}
+.ev .me button{font:inherit;font-size:12px;color:#cfd3f5;background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer}
+
+/* tablero: juegos a la izquierda, ranking a la derecha */
+.board{display:grid;grid-template-columns:minmax(0,820px) minmax(300px,1fr);gap:18px;align-items:stretch}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:start}
+.side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.jg{--a:#4d7cff;--b:#ffb48f;--mute:#a3a9d6;--line:rgba(255,255,255,.12)}
+.jg .w{position:relative;container-type:size;border-radius:22px;overflow:hidden;color:var(--text);font:500 13px/1.3 Outfit,system-ui,sans-serif;
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 46%,rgba(255,255,255,.05)),var(--panel);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.jg .w.sq{aspect-ratio:1}
+.jg .w.half{aspect-ratio:2/1}
+.jg .side .w{flex:1;min-height:440px}
+:where(.jg .w) button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+:where(.jg .w) input{font:inherit;color:inherit}
+.jg .pad{position:absolute;inset:0;padding:14px 15px;display:flex;flex-direction:column}
+.jg .lab{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;min-width:0}
+.jg .lab::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--a);flex:none}
+.jg .strip{background-repeat:no-repeat;flex:none}
+.jg button:focus-visible,.jg input:focus-visible,.jg select:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.side .note{font-size:12.5px;color:var(--mute);line-height:1.45;padding:0 4px}
+.side .note a{color:#cfd3f5}
+
+@media (max-width:980px){
+  .board{grid-template-columns:1fr}
+  .jg .side .w{min-height:0;flex:none;height:440px}
+  .ev{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .games{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="top"></header>
+<main>
+  <div class="head">
+    <h1 data-en="Games for events">Juegos para eventos</h1>
+    <p data-en="Four quick games with a live ranking. Each player enters with their xat username, no password. Give your event a name and share the link in your room.">Cuatro juegos rápidos con ranking en vivo. Cada quien entra con su usuario de xat, sin contraseña. Ponle nombre a tu evento y comparte el link en tu sala.</p>
+  </div>
+
+  <section class="ev" aria-label="Evento">
+    <div>
+      <label class="f"><span data-en="Ranking for (event or room)">Ranking de (evento o sala)</span>
+        <input type="text" id="evento" maxlength="40" placeholder="Ej: navidad2026 o xat.com/TuSala" data-en-ph="E.g. christmas2026 or xat.com/YourRoom" spellcheck="false" autocomplete="off"></label>
+      <p class="key" id="key"></p>
+    </div>
+    <div class="acts">
+      <button class="btn" id="share" type="button" data-en="Copy link to play">Copiar link para jugar</button>
+      <a class="btn ghost" href="../widgets/" data-en="Put them in my room">Ponerlos en mi sala</a>
+    </div>
+    <p class="me" id="me" hidden></p>
+  </section>
+
+  <div class="board jg">
+    <div class="games">
+      <section class="w sq memoria" data-k="memoria" aria-label="Memoria de smileys"></section>
+      <section class="w sq adivina" data-k="adivina" aria-label="¿De qué power es?"></section>
+      <section class="w half simon" data-k="simon" aria-label="Simón dice"></section>
+      <section class="w half reflejos" data-k="reflejos" aria-label="Reflejos"></section>
+    </div>
+    <div class="side">
+      <section class="w ranking" data-k="ranking" aria-label="Ranking"></section>
+      <p class="note" id="note"></p>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+import { shell, L, copy, toast } from '../assets/core.js';
+import { crearJuegos, slug, GAMES } from '../assets/juegos.js';
+shell('juegos');
+
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const J = u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+// tiras animadas de xat (cada cuadro al lado del otro)
+const kf = new Set(), sheet = document.head.appendChild(document.createElement('style'));
+function strip(el, url, size, onFail) {
+  const im = new Image();
+  im.onload = () => {
+    const n = Math.max(1, Math.round(im.width / im.height)), k = size / im.height, W = Math.round(im.width * k);
+    Object.assign(el.style, { width: size + 'px', height: size + 'px', backgroundImage: `url("${url}")`, backgroundSize: `${W}px ${size}px`, backgroundPosition: '0 0', animation: '' });
+    if (n > 1) {
+      const name = 'st' + W;
+      if (!kf.has(name)) { sheet.sheet.insertRule(`@keyframes ${name}{to{background-position:-${W}px 0}}`, sheet.sheet.cssRules.length); kf.add(name); }
+      el.style.animation = `${name} ${(n / 12).toFixed(2)}s steps(${n}) infinite`;
+    }
+  };
+  im.onerror = () => onFail && onFail();
+  im.src = url;
+}
+const smStrip = name => `https://s0.xat.com/web_gear/chat/GetStrip8.php?c=a_(${encodeURIComponent(name)})_80`;
+
+const S = { allPrices: null, memSm: null };
+const box = k => document.querySelector(`.jg .w[data-k="${k}"]`);
+const each = (k, fn) => { const el = box(k); if (el) fn(el); };
+const startName = Q.get('evento') || Q.get('sala') || '';
+const JG = crearJuegos({ S, L, esc, J, toast, strip, smStrip, each, shown: () => GAMES, scope: slug(startName) || 'global', top: 20, onMe: showMe });
+const { WIDGETS, RK } = JG;
+
+// ---------- evento ----------
+$('evento').value = startName;
+function linkFor(name) {
+  const u = new URL(location.pathname, location.origin);
+  if (name) u.searchParams.set('evento', name);
+  if (Q.get('lang')) u.searchParams.set('lang', Q.get('lang'));
+  return u.href;
+}
+function drawKey() {
+  const name = $('evento').value.trim();
+  $('key').innerHTML = name
+    ? L(`Se guarda como <b>${esc(RK.scope)}</b>. Quien abra tu link juega en este mismo ranking.`, `Saved as <b>${esc(RK.scope)}</b>. Anyone who opens your link plays in this same ranking.`)
+    : L('Sin nombre, se juega en el ranking <b>global</b>.', 'Without a name, everyone plays in the <b>global</b> ranking.');
+  $('note').innerHTML = L(`¿Quieres los juegos alrededor del chat? En <a href="../widgets/">Widgets para tu sala</a> elige la plantilla «Solo juegos» y escribe <b>${esc(name || 'global')}</b> como nombre del evento: es el mismo ranking.`,
+    `Want the games around your chat? In <a href="../widgets/">Widgets for your room</a> pick the "Games only" template and type <b>${esc(name || 'global')}</b> as the event name: it is the same ranking.`);
+}
+let evT;
+$('evento').addEventListener('input', () => {
+  clearTimeout(evT);
+  evT = setTimeout(() => {
+    const name = $('evento').value.trim();
+    RK.scope = slug(name) || 'global';
+    history.replaceState(null, '', linkFor(name));
+    drawKey();
+    WIDGETS.ranking.render(box('ranking'));
+  }, 450);
+});
+$('share').onclick = () => copy(linkFor($('evento').value.trim()));
+
+// quién está jugando (solo en esta pestaña; no se guarda nada en el navegador)
+function showMe(me) {
+  const p = $('me');
+  p.hidden = !me;
+  if (!me) return;
+  p.innerHTML = `${me.avatar ? `<img src="${esc(me.avatar)}" alt="">` : ''}<span>${L('Jugando como', 'Playing as')} <b></b> · ID ${esc(me.id)}</span><button type="button">${L('No soy yo', "That's not me")}</button>`;
+  p.querySelector('b').textContent = me.name;
+  p.querySelector('button').onclick = () => { RK.me = null; showMe(null); };
+}
+
+// ---------- juegos ----------
+for (const k of [...GAMES, 'ranking']) WIDGETS[k].render(box(k));
+drawKey();
+
+// precios (para «¿De qué power es?») y smileys para la memoria
+J('https://api.xatblog.net/prices').then(j => {
+  const all = (j && j.prices || []).filter(p => p && p.name);
+  if (!all.length) return;
+  S.allPrices = all;
+  if (!WIDGETS.adivina.st) WIDGETS.adivina.show(box('adivina'), true);
+}).catch(() => { });
+const redeal = () => { if (!WIDGETS.memoria.st || !WIDGETS.memoria.st.moves) WIDGETS.memoria.deal(box('memoria')); };
+const free = () => J('https://xat.com/web_gear/chat/pow2.php').then(p2 => {
+  const t = (p2.find(x => x[0] === 'topsh') || [])[1] || {};
+  const sm = Object.keys(t).filter(k => +t[k] === 0 && /^[a-z0-9]+$/i.test(k));
+  if (sm.length >= 6) { S.memSm = sm; redeal(); }
+}).catch(() => { });
+J('https://illuxat.com/api/latestpower').then(j => {
+  const sm = ((j && j.data && j.data.latest && j.data.latest.Smileys) || []).filter(x => /^[a-z0-9]+$/i.test(x));
+  if (sm.length >= 6) { S.memSm = sm; redeal(); } else free();
+}).catch(free);
+
+// el ranking se actualiza cada minuto mientras la página se ve
+let rkAt = Date.now();
+const refresh = () => { if (document.visibilityState !== 'visible' || Date.now() - rkAt < 55000) return; rkAt = Date.now(); WIDGETS.ranking.load(box('ranking')); };
+setInterval(refresh, 60000);
+document.addEventListener('visibilitychange', refresh);
+</script>
+</body>
+</html>

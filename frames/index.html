@@ -52,8 +52,14 @@ const FR = [
     fields: [...TS, ['p', 'Colores', ['carmesi', 'oceano', 'bosque', 'grafito', 'arena']], ['reloj', 'Reloj', ['sí', '0']], ['boton', 'Botón para cambiar color', ['sí', '0']]] },
   { cat: 'Navidad', id: 'nieve', name: 'Nieve elegante', desc: 'Copos y cristales que caen, luces cálidas y cuenta regresiva a Navidad y Año Nuevo. Abajo puedes atrapar copos y sumar puntos.',
     fields: [...TS, ['p', 'Colores', ['noche', 'malva', 'champagne']], ['cuenta', 'Cuenta regresiva', ['sí', '0']], ['boton', 'Botón para cambiar color', ['sí', '0']]] },
-  { cat: 'Interactivos', id: 'widgets', name: 'Widgets', desc: 'Tu sala como pantalla de inicio: widgets alrededor del chat con lo último en xat, la radio sonando, la hora, una cuenta regresiva, un juego de memoria y tu mensaje. Para elegir cada widget, usa xHaz Tools → Widgets para tu sala.',
-    fields: [['sala', 'Nombre o link de tu sala', ''], ['t', 'Color', ['nocturno', 'neon', 'menta', 'brasa', 'rubi', 'luna']], ['f', 'Fondo', ['el de tu sala', 'nieve', 'aurora', 'espacio', 'seda', 'eclipse']]] },
+  { cat: 'Interactivos', id: 'widgets', name: 'Widgets · Todo', desc: 'Tu sala como pantalla de inicio: lo último en xat, calculadora de powers, radio sonando, hora, cuenta regresiva, combo, pawn y un juego. Para elegir cada widget, usa xHaz Tools → Widgets para tu sala.',
+    fields: [['sala', 'Nombre o link de tu sala', ''], ['radio', 'Link de tu radio (https, opcional)', ''], ['t', 'Color', ['nocturno', 'neon', 'menta', 'brasa', 'rubi', 'luna']], ['f', 'Fondo', ['el de tu sala', 'nieve', 'aurora', 'espacio', 'seda', 'eclipse']]] },
+  { cat: 'Interactivos', id: 'widgets', fixed: 'p=powers', name: 'Widgets · Powers', desc: 'Para salas de trades y powers: el power más nuevo, la calculadora (everypower, épicos, colecciones), pawns, combos y el probador de pawns, sobre un fondo de consola.',
+    fields: [['sala', 'Nombre o link de tu sala', ''], ['t', 'Color', ['menta', 'nocturno', 'neon', 'brasa', 'rubi', 'luna']]] },
+  { cat: 'Interactivos', id: 'widgets', fixed: 'p=sala', name: 'Widgets · Sala', desc: 'Para salas de amigos: tu mensaje, la radio con lo que suena, la hora de tus visitas y de otros países, y la cuenta regresiva a la próxima fecha especial.',
+    fields: [['sala', 'Nombre o link de tu sala', ''], ['radio', 'Link de tu radio (https, opcional)', ''], ['msg', 'Mensaje (separa varios con |)', ''], ['t', 'Color', ['luna', 'nocturno', 'neon', 'menta', 'brasa', 'rubi']]] },
+  { cat: 'Juegos', id: 'widgets', fixed: 'p=juegos', name: 'Widgets · Juegos', desc: 'Juegos alrededor del chat para eventos: memoria de smileys, ¿de qué power es?, reflejos y Simón dice, con ranking en vivo. Cada quien entra con su usuario de xat, sin contraseña. Cada nombre de evento tiene su propio ranking.',
+    fields: [['sala', 'Nombre o link de tu sala', ''], ['evento', 'Nombre del evento (opcional, empieza un ranking nuevo)', ''], ['t', 'Color', ['neon', 'nocturno', 'menta', 'brasa', 'rubi', 'luna']]] },
   { cat: 'Navidad', id: 'outer-nieve', url: BASE.replace(/frames\/$/, 'tools/outer/ver/'), name: 'Outer con nieve', desc: 'Tu propia imagen de fondo con nieve que cae encima. Quien visite la sala puede apagar la nieve con un botón. La imagen debe ser un link directo https (por ejemplo de xatimg).',
     fields: [['bg', 'Link directo de tu imagen (https)', ''], ['fit', 'Ajuste de la imagen', ['llenar', 'completa']], ['density', 'Cantidad de nieve', ['media', 'ligera', 'abundante']], ['snow', 'Empezar con nieve', ['sí', '0']]] },
   { cat: 'Navidad', id: 'navidad', name: 'Navidad en la sala', desc: 'Pino con luces cálidas y esferas de vidrio. Cada regalo trae un power de xat sorpresa (uno es el más nuevo). Si pones usuarios, cada regalo lleva su nombre y avatar.',
@@ -97,7 +103,7 @@ FR.forEach(f => {
   grid.appendChild(c);
   const ifr = c.querySelector('iframe'), pv = c.querySelector('.pv');
   const build = () => {
-    const q = new URLSearchParams();
+    const q = new URLSearchParams(f.fixed || '');
     c.querySelectorAll('[data-k]').forEach(el => { let v = el.value.trim(); if (el.dataset.k === 'u') v = v.split(/[\s,;]+/).filter(Boolean).join(','); if (v && !(el.tagName === 'SELECT' && el.selectedIndex === 0)) q.set(el.dataset.k, v); });
     const s = q.toString().replace(/%2C/g, ','); return (f.url || BASE + f.id + '/') + (s ? '?' + s : '');
   };

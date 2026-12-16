@@ -28,6 +28,7 @@
 .bgs{display:flex;flex-wrap:wrap;gap:6px}
 .screen{position:relative;width:100%;overflow:hidden;border-radius:var(--r-md);background:#000;box-shadow:0 0 0 1px var(--line)}
 .screen iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
+.fit-hint{margin:8px 0 0;padding:8px 12px;border-radius:10px;font-size:13px;background:color-mix(in srgb,#ffb020 16%,transparent);border:1px solid color-mix(in srgb,#ffb020 45%,transparent)}
 .sizes{display:flex;gap:6px;flex-wrap:wrap}
 .sizes .chip[aria-pressed="true"]{border-color:var(--blue);background:#1f2a5c;color:#fff}
 .steps{margin:8px 0 0 18px;display:flex;flex-direction:column;gap:6px;color:var(--text);font-size:14px}
@@ -52,6 +53,16 @@
         <p class="hint" id="radioHint" data-en="Without a radio link, the radio widget does not appear.">Sin link de radio, el widget de radio no aparece.</p>
       </div>
 
+      <div class="group">
+        <span class="gt" data-en="Start from a template">Empieza con una plantilla</span>
+        <div class="bgs" id="pre"></div>
+        <p class="hint" data-en="Each one brings its own widgets, color and background. Then change whatever you like.">Cada una trae sus widgets, su color y su fondo. Después cambia lo que quieras.</p>
+      </div>
+      <div class="group" id="evGroup" hidden>
+        <span class="gt" data-en="Event name (for the ranking)">Nombre del evento (para el ranking)</span>
+        <input type="text" id="evento" maxlength="40" placeholder="Ej: navidad2026" data-en-ph="E.g. christmas2026" spellcheck="false">
+        <p class="hint" data-en="Each event name starts its own ranking from zero. Leave it empty to use your room's ranking.">Cada nombre de evento empieza su propio ranking desde cero. Si lo dejas vacío, se usa el ranking de tu sala.</p>
+      </div>
       <div class="group">
         <span class="gt" data-en="Widgets">Widgets</span>
         <p class="hint" data-en="Turn them on or off, pick the side and the order. If one doesn't fit on screen, the last ones are left out.">Actívalos o apágalos, elige el lado y el orden. Si alguno no cabe en la pantalla, se quedan fuera los últimos.</p>
@@ -109,6 +120,7 @@
         <button class="chip" data-w="1100" data-h="700" aria-pressed="false" data-en="Narrow window (1100 px)">Ventana angosta (1100 px)</button>
       </div>
       <div class="screen" id="screen"><iframe id="pv" title="Vista previa del xatframe" loading="eager"></iframe></div>
+        <p class="fit-hint" id="fitHint" role="status" hidden></p>
       <p class="hint" data-en="The light box in the middle stands for the xat chat. The widgets respond: try the memory game or the prices.">La caja clara del centro es donde va el chat de xat. Los widgets funcionan: prueba la memoria o los precios.</p>
 
       <div class="note">
@@ -152,13 +164,26 @@ const INFO = {
   nota: [['Mensaje de la sala', 'Room message'], ['Tu mensaje. Si pones varios con |, se van turnando.', 'Your message. Several separated by | take turns.']],
   probador: [['Prueba un pawn', 'Try a pawn'], ['Escribes tu nombre y lo ves con un pawn.', 'Type your name and see it with a pawn.']],
   tips: [['Consejos', 'Tips'], ['Consejos de seguridad que van cambiando.', 'Rotating safety tips.']],
+  calc: [['Calculadora de powers', 'Power calculator'], ['Suma powers, colecciones, épicos o el everypower completo.', 'Adds up powers, collections, epics or the full everypower.']],
+  ranking: [['Ranking', 'Ranking'], ['Los mejores puntajes de los juegos, en vivo. Cada quien entra con su usuario de xat.', 'The best game scores, live. Players use their xat username.']],
+  adivina: [['¿De qué power es?', 'Which power is it?'], ['Ves un smiley y eliges de qué power es. 45 segundos.', 'See a smiley and pick its power. 45 seconds.']],
+  reflejos: [['Reflejos', 'Reflexes'], ['Toca apenas cambie de color. 3 intentos.', 'Tap as soon as it changes color. 3 tries.']],
+  simon: [['Simón dice', 'Simon says'], ['Repite la secuencia, cada vez más larga.', 'Repeat the sequence as it grows.']],
 };
-const DEFAULT = [['nuevo', 'L', 1], ['combo', 'L', 1], ['pawn', 'L', 1], ['precio', 'L', 1], ['radio', 'R', 1], ['hora', 'R', 1], ['cuenta', 'R', 1], ['memoria', 'R', 1], ['nota', 'R', 1], ['probador', 'R', 0], ['tips', 'R', 0]];
+// plantillas (las mismas del frame): widgets, color y fondo
+const PRESETS = {
+  todo: { n: ['Todo', 'Everything'], w: 'L:nuevo,L:calc,R:radio,R:cuenta,R:hora,R:combo,R:pawn,R:reflejos', t: 'nocturno', f: '' },
+  powers: { n: ['Powers y trades', 'Powers and trades'], w: 'L:nuevo,L:calc,R:combo,R:pawn,R:probador,R:precio,R:tips', t: 'menta', f: 'hud' },
+  sala: { n: ['Sala de amigos', 'Friends room'], w: 'L:nota,L:hora,L:cuenta,L:tips,R:radio,R:combo,R:pawn,R:probador', t: 'luna', f: 'aurora' },
+  juegos: { n: ['Solo juegos (eventos)', 'Games only (events)'], w: 'L:memoria,L:simon,L:reflejos,R:ranking,R:adivina', t: 'neon', f: 'synthwave' },
+};
+const ALL = Object.keys(INFO);
+const listFrom = w => { const on = w.split(',').map(x => x.split(':')); return [...on.map(([s, k]) => ({ k, side: s, on: true })), ...ALL.filter(k => !on.some(x => x[1] === k)).map(k => ({ k, side: 'R', on: false }))]; };
 const THEMES = [['nocturno', '#4d7cff', '#ffb48f', ['Nocturno', 'Night']], ['neon', '#ff5ca8', '#00f0ff', ['Neón', 'Neon']], ['menta', '#3ddca8', '#7ac8ff', ['Menta', 'Mint']], ['brasa', '#ff6a1a', '#ffd166', ['Brasa', 'Ember']], ['rubi', '#ff3b5c', '#ffc2cc', ['Rubí', 'Ruby']], ['luna', '#b48ad6', '#f3d6e4', ['Luna', 'Moon']]];
 const BGS = [['', ['El de tu sala', 'Your room’s']], ['nieve', ['Nieve', 'Snow']], ['aurora', ['Aurora', 'Aurora']], ['espacio', ['Espacio', 'Space']], ['seda', ['Seda', 'Silk']], ['eclipse', ['Eclipse', 'Eclipse']], ['agujero', ['Agujero negro', 'Black hole']], ['synthwave', ['Synthwave', 'Synthwave']], ['tinta', ['Tinta y sol', 'Ink and sun']], ['hud', ['HUD futurista', 'Futuristic HUD']], ['codigo', ['Lluvia de código', 'Code rain']], ['malla', ['Malla', 'Mesh']]];
 const ZONES = [['pe', 'Perú', 'Peru'], ['mx', 'México', 'Mexico'], ['ar', 'Argentina', 'Argentina'], ['co', 'Colombia', 'Colombia'], ['cl', 'Chile', 'Chile'], ['ve', 'Venezuela', 'Venezuela'], ['ec', 'Ecuador', 'Ecuador'], ['bo', 'Bolivia', 'Bolivia'], ['uy', 'Uruguay', 'Uruguay'], ['py', 'Paraguay', 'Paraguay'], ['br', 'Brasil', 'Brazil'], ['do', 'R. Dominicana', 'Dominican Rep.'], ['gt', 'Guatemala', 'Guatemala'], ['cr', 'Costa Rica', 'Costa Rica'], ['pa', 'Panamá', 'Panama'], ['cu', 'Cuba', 'Cuba'], ['es', 'España', 'Spain'], ['us', 'EE. UU. (este)', 'US (east)'], ['uk', 'Reino Unido', 'UK'], ['tr', 'Turquía', 'Turkey'], ['ph', 'Filipinas', 'Philippines']];
 
-const S = { list: DEFAULT.map(([k, side, on]) => ({ k, side, on: !!on })), t: 'nocturno', f: '', z: ['mx', 'ar'], size: [1366, 657] };
+const S = { list: listFrom(PRESETS.todo.w), t: 'nocturno', f: '', z: ['mx', 'ar'], size: [1366, 657], preset: 'todo' };
 
 // ---------- lista de widgets ----------
 function drawList() {
@@ -169,6 +194,7 @@ function drawList() {
       <span class="mv"><button type="button" data-m="-1" aria-label="${L('Subir', 'Move up')}" ${i ? '' : 'disabled'}>↑</button><button type="button" data-m="1" aria-label="${L('Bajar', 'Move down')}" ${i < S.list.length - 1 ? '' : 'disabled'}>↓</button></span>
       <small>${L(...INFO[w.k][1])}</small></div>`).join('');
   $('cdGroup').hidden = !S.list.find(w => w.k === 'cuenta').on;
+  $('evGroup').hidden = !S.list.some(w => w.on && ['memoria', 'adivina', 'reflejos', 'simon', 'ranking'].includes(w.k));
   $('zGroup').hidden = !S.list.find(w => w.k === 'hora').on;
 }
 $('wl').addEventListener('click', e => {
@@ -198,8 +224,18 @@ $('zn').onclick = e => {
   else { toast(L('Máximo 4 países', 'Up to 4 countries')); return; }
   drawZones(); update();
 };
+$('pre').innerHTML = Object.entries(PRESETS).map(([k, p]) => `<button type="button" class="chip" data-p="${k}" aria-pressed="${k === S.preset}">${L(...p.n)}</button>`).join('');
+$('pre').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const p = PRESETS[b.dataset.p]; S.preset = b.dataset.p;
+  S.list = listFrom(p.w); S.t = p.t; S.f = p.f;
+  $('pre').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('sw').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === S.t));
+  $('bgs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === S.f));
+  drawList(); update();
+};
 $('ev').onchange = () => { $('evMine').hidden = $('ev').value !== 'mia'; update(); };
-for (const id of ['sala', 'msg', 'radio', 'evd', 'evn']) $(id).addEventListener('input', () => update(500));
+for (const id of ['sala', 'msg', 'radio', 'evd', 'evn', 'evento']) $(id).addEventListener('input', () => update(500));
 for (const id of ['panel', 'lang']) $(id).addEventListener('change', () => update());
 
 // ---------- link ----------
@@ -209,12 +245,15 @@ function params() {
   if (sala) q.set('sala', sala);
   if (msg) q.set('msg', msg);
   if (/^https:\/\//i.test(radio)) q.set('radio', radio);
-  if (S.t !== 'nocturno') q.set('t', S.t);
-  if (S.f) q.set('f', S.f);
-  if ($('panel').value) q.set('panel', $('panel').value);
+  // si los widgets son los de una plantilla, el link solo la nombra (y solo dice lo que cambia)
   const w = S.list.filter(x => x.on).map(x => `${x.side}:${x.k}`).join(',');
-  const def = DEFAULT.filter(x => x[2]).map(([k, s]) => `${s}:${k}`).join(',');
-  if (w !== def) q.set('w', w || 'L:nota');
+  const pk = Object.keys(PRESETS).find(k => PRESETS[k].w === w), pre = PRESETS[pk] || PRESETS.todo;
+  if (pk && pk !== 'todo') q.set('p', pk);
+  if (!pk) q.set('w', w || 'L:nota');
+  if (S.t !== pre.t) q.set('t', S.t);
+  if (S.f !== pre.f) q.set('f', S.f);
+  if ($('panel').value) q.set('panel', $('panel').value);
+  if (!$('evGroup').hidden && $('evento').value.trim()) q.set('evento', $('evento').value.trim());
   const ev = $('ev').value;
   if (ev === 'mia' && $('evd').value) { q.set('ev', $('evd').value); if ($('evn').value.trim()) q.set('evn', $('evn').value.trim()); }
   else if (ev !== 'auto' && ev !== 'mia') q.set('ev', ev);
@@ -238,13 +277,26 @@ let tm;
 function update(delay = 0) {
   const q = params();
   $('link').textContent = linkOf(q);
+  const w = S.list.filter(x => x.on).map(x => `${x.side}:${x.k}`).join(',');
+  $('pre').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', PRESETS[b.dataset.p].w === w));
   $('radioHint').textContent = /^https:\/\//i.test($('radio').value.trim()) || !$('radio').value.trim()
     ? L('Sin link de radio, el widget de radio no aparece.', 'Without a radio link, the radio widget does not appear.')
     : L('El link tiene que empezar con https://', 'The link must start with https://');
   clearTimeout(tm);
   tm = setTimeout(() => { const p = new URLSearchParams(q); p.set('demo', '1'); $('pv').src = BASE + '?' + p.toString(); }, delay);
 }
-$('sizes').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.size = [+b.dataset.w, +b.dataset.h]; $('sizes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fit(); };
+$('sizes').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.size = [+b.dataset.w, +b.dataset.h]; $('sizes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fit(); setTimeout(checkFit, 500); };
+// qué widgets elegidos no entran en la pantalla de la vista previa
+function checkFit() {
+  let d; try { d = $('pv').contentDocument; } catch (e) { return; }
+  if (!d || !d.body) return;
+  const shown = new Set([...d.querySelectorAll('.w')].map(e => e.dataset.k));
+  const radioOk = /^https:\/\//i.test($('radio').value.trim());
+  const miss = S.list.filter(x => x.on && !shown.has(x.k) && (x.k !== 'radio' || radioOk)).map(x => L(...INFO[x.k][0]));
+  $('fitHint').hidden = !miss.length;
+  $('fitHint').textContent = miss.length ? L(`En esta pantalla no entra${miss.length > 1 ? 'n' : ''}: ${miss.join(', ')}. Quita algún widget o pásalo al otro lado.`, `No room on this screen for: ${miss.join(', ')}. Remove a widget or move it to the other side.`) : '';
+}
+$('pv').addEventListener('load', () => setTimeout(checkFit, 400));
 addEventListener('resize', fit);
 $('copy').onclick = () => copy($('link').textContent);
 
@@ -257,10 +309,12 @@ $('impBtn').onclick = () => {
   S.t = THEMES.some(t => t[0] === q.get('t')) ? q.get('t') : 'nocturno';
   S.f = BGS.some(b => b[0] === q.get('f')) ? q.get('f') || '' : '';
   $('panel').value = q.get('panel') === 'solido' ? 'solido' : ''; $('lang').value = q.get('lang') === 'en' ? 'en' : '';
-  if (q.get('w')) {
-    const seen = q.get('w').split(',').map(x => x.split(':')).filter(([s, k]) => INFO[k] && (s === 'L' || s === 'R'));
-    S.list = [...seen.map(([s, k]) => ({ k, side: s, on: true })), ...DEFAULT.filter(([k]) => !seen.some(x => x[1] === k)).map(([k, s]) => ({ k, side: s, on: false }))];
-  } else S.list = DEFAULT.map(([k, side, on]) => ({ k, side, on: !!on }));
+  const pre = PRESETS[q.get('p')] || PRESETS.todo;
+  const w = (q.get('w') || pre.w).split(',').map(x => x.split(':')).filter(([s, k]) => INFO[k] && (s === 'L' || s === 'R')).map(x => x.join(':')).join(',');
+  S.list = listFrom(w || pre.w);
+  if (!q.get('t') && pre.t) S.t = pre.t;
+  if (!q.has('f') && pre.f) S.f = pre.f;
+  $('evento').value = q.get('evento') || '';
   const ev = q.get('ev') || 'auto';
   if (/^\d{4}-\d{2}-\d{2}$/.test(ev)) { $('ev').value = 'mia'; $('evd').value = ev; $('evn').value = q.get('evn') || ''; } else $('ev').value = ['navidad', 'anio', 'valentin', 'halloween'].includes(ev) ? ev : 'auto';
   $('evMine').hidden = $('ev').value !== 'mia';

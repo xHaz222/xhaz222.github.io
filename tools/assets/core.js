@@ -33,6 +33,8 @@ export const TOOLS = [
   { g: ['Tu sala', 'Your room'], items: [
     { id: 'widgets', es: 'Widgets para tu sala', en: 'Widgets for your room', ready: true,
       how: [['Elige tus widgets', 'Pick your widgets'], ['Ponle tu nombre, radio y color', 'Add your name, radio and color'], ['Pega el link en xatframe', 'Paste the link in xatframe']] },
+    { id: 'juegos', es: 'Juegos para eventos', en: 'Games for events', ready: true,
+      how: [['Ponle nombre a tu evento', 'Name your event'], ['Comparte el link en tu sala', 'Share the link in your room'], ['Jueguen y miren el ranking', 'Play and watch the ranking']] },
     { id: 'outer', es: 'Outer con nieve', en: 'Outer with snow', ready: true },
     { id: 'repros', es: 'Repros para tu sala', en: 'Players for your room', ready: true,
       how: [['Pega el link de tu radio', 'Paste your radio link'], ['Elige un diseño', 'Pick a design'], ['Descarga el archivo', 'Download the file']] },
@@ -44,6 +46,8 @@ export const TOOLS = [
   { g: ['Powers y ayuda', 'Powers and help'], items: [
     { id: 'precios', es: 'Precios fairtrade', en: 'Fairtrade prices', ready: true },
     { id: 'trade', href: 'precios/?tab=trade', es: 'Trade justo', en: 'Fair trade', ready: true },
+    { id: 'calculadora', es: 'Calculadora de powers', en: 'Power calculator', ready: true,
+      how: [['Suma powers o grupos', 'Add powers or groups'], ['Quita lo que no quieras', 'Remove what you don\'t want'], ['Copia el resumen', 'Copy the summary']] },
     { id: 'tickets', es: 'Guía de tickets', en: 'Ticket guide', ready: true },
     { id: 'arcade', es: 'Arcade', en: 'Arcade', ready: true },
   ] },

@@ -7,6 +7,7 @@
 <title>Widgets · xatframe de xHaz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../tools/assets/juegos.css">
 <style>
 /* Widgets — xatframe de xHaz
    La sala se vuelve una pantalla de inicio: widgets de distintos tamaños alrededor del chat,
@@ -151,29 +152,40 @@ body.hid .w{opacity:0!important;transform:scale(.96)!important;pointer-events:no
 .pc-res span{font-size:11.5px;color:var(--mute)}
 .pc-res em{font-style:normal;color:var(--ink);font-weight:600}
 
-/* memoria de smileys */
-.mm .pad{gap:6px}
-.mm-top{display:flex;justify-content:space-between;align-items:center}
-.mm-top span.n{font:700 13px/1 "Barlow Condensed",Outfit,sans-serif;color:var(--mute)}
-.mm-grid{flex:1;display:grid;grid-template-columns:repeat(var(--mc,4),1fr);grid-template-rows:repeat(var(--mr,3),1fr);gap:5px;min-height:0}
-.mm-c{position:relative;border-radius:10px;perspective:400px}
-.mm-c>div{position:absolute;inset:0;border-radius:10px;transition:transform .35s;transform-style:preserve-3d}
-.mm-c .f,.mm-c .b{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
-.mm-c .b{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 70%,#000),color-mix(in srgb,var(--b) 45%,#000));border:1px solid rgba(255,255,255,.16)}
-.mm-c .b::after{content:'';width:22%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.55)}
-.mm-c .f{background:rgba(255,255,255,.9);transform:rotateY(180deg)}
-.mm-c.up>div,.mm-c.ok>div{transform:rotateY(180deg)}
-.mm-c.ok .f{box-shadow:0 0 0 2px var(--a) inset}
-.mm-win{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(10,12,28,.82);text-align:center;font-weight:600;padding:12px}
-.mm.won .mm-win{display:flex}
-.mm-win b{font:800 26px/1 "Barlow Condensed",Outfit,sans-serif}
-.mm-win button{height:28px;padding:0 14px;border-radius:999px;background:var(--a);font-weight:700}
+/* calculadora */
+.cl .pad{gap:6px}
+.cl-x{height:22px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;color:var(--mute);background:rgba(255,255,255,.06)}
+.cl-in{position:relative}
+.cl-in input{width:100%;height:28px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:0 10px;font-size:12.5px;outline:none}
+.cl-in input:focus{border-color:var(--a)}
+.cl-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;display:flex;flex-direction:column;gap:3px;padding:4px;border-radius:10px;background:rgba(14,16,34,.97);border:1px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.cl-sug:empty{display:none}
+.cl-sug button{display:flex;justify-content:space-between;gap:8px;height:24px;padding:0 8px;border-radius:8px;background:rgba(255,255,255,.08);font-size:12px}
+.cl-sug button span{color:var(--mute)}
+.cl-g{display:flex;flex-wrap:wrap;gap:4px}
+.cl-g button,.cl-g select{height:24px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.08);border:1px solid transparent}
+.cl-g select{max-width:120px;color:var(--ink);outline:none}
+.cl-g select option{color:#111}
+.cl-g button[aria-pressed="true"]{background:var(--a);color:#fff}
+.cl-g button[data-part="true"]{border-color:var(--a)}
+.cl-what{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.3em}
+.cl-tot{margin-top:auto;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cl-tot b{font:800 clamp(18px,10cqw,30px)/1.05 "Barlow Condensed",Outfit,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.cl-sub{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-width:0}
+.cl-sub span{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-sub a{color:var(--b);font-size:11px;font-weight:600;text-decoration:none;white-space:nowrap}
+.w.narrow.cl .cl-g select,.w.narrow.cl .cl-what,.w.narrow.cl .cl-sub a{display:none}
+.w.narrow .cl-x{font-size:0;width:22px;padding:0;flex:none}
+.w.narrow .cl-x::before{content:'×';font-size:15px}
+.cl-top .lab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* modo 1 columna: los widgets anchos se vuelven cuadrados */
 .w.narrow .eq{display:none}
 .w.narrow .nv-data{grid-template-columns:1fr}
 .w.narrow .nv-hero{flex-direction:column;align-items:flex-start;gap:4px}
-.w.narrow .nv-art{width:46cqw;height:46cqw}
+.w.narrow .nv-hero .chips{max-height:20px;overflow:hidden}
+.w.narrow .nv-data div{padding:4px 7px}
+.w.narrow .nv-art{width:36cqw;height:36cqw}
 .w.narrow .nv-name{font-size:clamp(16px,15cqw,26px)}
 .w.narrow .nv-nav{display:none}
 .w.narrow.radio .pad{flex-direction:column;align-items:flex-start;justify-content:center;gap:8px}
@@ -224,6 +236,7 @@ body.demo #demo,body.demo #dban{display:block}
 <div class="sig" id="sig">xHaz Frame Design</div>
 
 <script type="module">
+import { crearJuegos, slug } from '../../tools/assets/juegos.js';
 const Q = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
 const S = { lang: Q.get('lang') === 'en' ? 'en' : 'es', theme: 0, hidden: false, prices: null, next: null, pawns: null, song: '', playing: false, nvIdx: 0 };
@@ -233,19 +246,29 @@ const pad2 = n => String(n).padStart(2, '0');
 const API = 'https://api.xatblog.net';
 const J = u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 
+// plantillas: cada una con sus widgets, su color y su fondo (el link puede cambiar cualquiera)
+const PRESETS = {
+  todo: { w: 'L:nuevo,L:calc,R:radio,R:cuenta,R:hora,R:combo,R:pawn,R:reflejos' },
+  powers: { w: 'L:nuevo,L:calc,R:combo,R:pawn,R:probador,R:precio,R:tips', t: 'menta', f: 'hud' },
+  sala: { w: 'L:nota,L:hora,L:cuenta,L:tips,R:radio,R:combo,R:pawn,R:probador', t: 'luna', f: 'aurora' },
+  juegos: { w: 'L:memoria,L:simon,L:reflejos,R:ranking,R:adivina', t: 'neon', f: 'synthwave' },
+};
+const PRE = PRESETS[Q.get('p')] || PRESETS.todo;
+
 // ---------- colores (cada uno con su paleta para el fondo animado) ----------
 const THEMES = [
   ['nocturno', '#4d7cff', '#ffb48f', 'noche'], ['neon', '#ff5ca8', '#00f0ff', 'vice'], ['menta', '#3ddca8', '#7ac8ff', 'jade'],
   ['brasa', '#ff6a1a', '#ffd166', 'brasa'], ['rubi', '#ff3b5c', '#ffc2cc', 'rubi'], ['luna', '#b48ad6', '#f3d6e4', 'luna'],
 ];
-S.theme = Math.max(0, THEMES.findIndex(t => t[0] === Q.get('t')));
+S.theme = Math.max(0, THEMES.findIndex(t => t[0] === (Q.get('t') || (PRESETS[Q.get('p')] || {}).t)));
 function applyTheme() { const [, a, b] = THEMES[S.theme]; document.documentElement.style.setProperty('--a', a); document.documentElement.style.setProperty('--b', b); }
 applyTheme();
 
 // ---------- qué widgets y dónde (L: izquierda, R: derecha) ----------
-const SIZES = { nuevo: [2, 2], radio: [2, 1], hora: [1, 1], cuenta: [1, 1], combo: [1, 1], pawn: [1, 1], probador: [2, 1], nota: [2, 1], tips: [2, 1], precio: [2, 1], memoria: [2, 2] };
+const SIZES = { nuevo: [2, 2], radio: [2, 1], hora: [1, 1], cuenta: [1, 1], combo: [1, 1], pawn: [1, 1], probador: [2, 1], nota: [2, 1], tips: [2, 1], precio: [2, 1], memoria: [2, 2], calc: [2, 2], adivina: [2, 2], reflejos: [2, 1], simon: [2, 1], ranking: [2, 2] };
+
 const radioUrl = /^https:\/\/[^\s"'<>]+$/i.test(Q.get('radio') || '') ? Q.get('radio') : '';
-let PLAN = (Q.get('w') || 'L:nuevo,L:combo,L:pawn,L:precio,R:radio,R:hora,R:cuenta,R:memoria,R:nota').split(',')
+let PLAN = (Q.get('w') || PRE.w).split(',')
   .map(s => s.trim().split(':')).filter(([side, k]) => (side === 'L' || side === 'R') && SIZES[k]).map(([side, k]) => ({ side, k }));
 PLAN = PLAN.filter((p, i) => PLAN.findIndex(q => q.k === p.k) === i && (p.k !== 'radio' || radioUrl));
 
@@ -616,45 +639,64 @@ WIDGETS.precio = {
   },
 };
 
-WIDGETS.memoria = {
+// ---------- juegos con ranking (el código está en tools/assets/juegos.js, compartido con la página de juegos) ----------
+const JG = crearJuegos({ S, L, esc, J, toast, strip, smStrip, each: (k, fn) => each(k, fn), shown: () => placed.map(p => p.k), scope: slug(Q.get('evento')) || slug(ROOM) || 'global', on: Q.get('rk') !== '0' });
+Object.assign(WIDGETS, JG.WIDGETS);
+
+// ---------- calculadora de powers ----------
+S.calc = { sel: new Set(), ops: [] };
+WIDGETS.calc = {
+  mod() { return this._m || (this._m = import('../../tools/assets/calc.js')); },
   render(el) {
-    el.classList.add('mm');
-    el.innerHTML = `<div class="pad"><div class="mm-top"><span class="lab">${L('Memoria de smileys', 'Smiley memory')}</span><span class="n" id="mmN"></span></div><div class="mm-grid" id="mmG"></div></div>
-      <div class="mm-win"><b id="mmW"></b><button id="mmA">${L('Otra vez', 'Play again')}</button></div>`;
-    el.querySelector('#mmA').onclick = () => this.deal(el);
-    el.querySelector('#mmG').onclick = e => this.flip(el, e.target.closest('.mm-c'));
-    this.deal(el);
+    el.classList.add('cl');
+    el.innerHTML = `<div class="pad"><div class="cl-top"><span class="lab">${L('Calculadora de powers', 'Power calculator')}</span><button class="cl-x" id="clX">${L('Limpiar', 'Clear')}</button></div>
+      <div class="cl-in"><input id="clQ" placeholder="${L('Suma un power…', 'Add a power…')}" autocomplete="off" spellcheck="false" aria-label="${L('Buscar power', 'Search power')}"><div class="cl-sug" id="clS"></div></div>
+      <div class="cl-g" id="clG"></div>
+      <div class="cl-tot"><p class="cl-what" id="clW"></p><b id="clT">0 xats</b><div class="cl-sub"><span id="clD"></span><a id="clA" target="_blank" rel="noopener">${L('Detalle ↗', 'Details ↗')}</a></div></div></div>`;
+    const q = el.querySelector('#clQ');
+    q.addEventListener('input', () => this.sug(el));
+    q.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') el.querySelector('#clS button')?.click(); });
+    el.querySelector('#clS').onclick = e => { const b = e.target.closest('button'); if (!b) return; this.act('p' + b.dataset.id); q.value = ''; this.sug(el); };
+    el.querySelector('#clG').onclick = e => { const b = e.target.closest('button[data-g]'); if (b) this.toggle(b.dataset.g); };
+    el.querySelector('#clG').onchange = e => { if (e.target.tagName === 'SELECT' && e.target.value) { this.toggle(e.target.value); e.target.value = ''; } };
+    el.querySelector('#clX').onclick = () => { S.calc = { sel: new Set(), ops: [] }; each('calc', w => this.draw(w)); };
+    this.draw(el);
   },
-  deal(el) {
-    const base = (S.memSm && S.memSm.length >= 6 ? S.memSm : ['smile', 'biggrin', 'wink', 'cool', 'tongue', 'mad', 'crying', 'confused', 'redface', 'eek']).slice();
-    for (let i = base.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [base[i], base[k]] = [base[k], base[i]]; }
-    const pick = base.slice(0, 6), deck = [...pick, ...pick];
-    for (let i = deck.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [deck[i], deck[k]] = [deck[k], deck[i]]; }
-    const g = el.querySelector('#mmG'), narrow = el.clientWidth < el.clientHeight * .8;
-    g.style.setProperty('--mc', narrow ? 3 : 4); g.style.setProperty('--mr', narrow ? 4 : 3);
-    g.innerHTML = deck.map((s, i) => `<button class="mm-c" data-s="${esc(s)}" aria-label="${L('Carta', 'Card')} ${i + 1}"><div><span class="b"></span><span class="f"><i class="strip"></i></span></div></button>`).join('');
-    el.classList.remove('won');
-    this.st = { open: [], moves: 0, done: 0, lock: false };
-    this.count(el);
+  apply(op) {
+    const minus = op.startsWith('-'), key = minus ? op.slice(1) : op;
+    const ids = key.startsWith('p') ? [key.slice(1)] : ((this.G.find(g => g.k === key) || { members: () => [] }).members().map(p => String(p.id)));
+    for (const id of ids) minus ? S.calc.sel.delete(id) : S.calc.sel.add(id);
   },
-  count(el) { el.querySelector('#mmN').textContent = `${this.st.moves} ${L('jugadas', 'moves')}`; },
-  flip(el, c) {
-    const st = this.st;
-    if (!c || st.lock || c.classList.contains('up') || c.classList.contains('ok')) return;
-    c.classList.add('up');
-    const face = c.querySelector('.strip');
-    if (!face.style.backgroundImage) strip(face, smStrip(c.dataset.s), Math.round(c.clientHeight * .78) || 40);
-    st.open.push(c);
-    if (st.open.length < 2) return;
-    st.moves++; this.count(el);
-    const [a, b] = st.open; st.open = [];
-    if (a.dataset.s === b.dataset.s) {
-      a.classList.add('ok'); b.classList.add('ok'); st.done++;
-      if (st.done === 6) { el.querySelector('#mmW').textContent = L(`¡Listo en ${st.moves} jugadas!`, `Done in ${st.moves} moves!`); setTimeout(() => el.classList.add('won'), 450); }
-    } else {
-      st.lock = true;
-      setTimeout(() => { a.classList.remove('up'); b.classList.remove('up'); st.lock = false; }, 750);
+  act(op) { S.calc.ops.push(op); this.apply(op); each('calc', w => this.draw(w)); },
+  full(k) { const g = this.G.find(x => x.k === k); if (!g) return [false, false]; const ids = g.members().map(p => String(p.id)), n = ids.filter(id => S.calc.sel.has(id)).length; return [ids.length > 0 && n === ids.length, n > 0 && n < ids.length]; },
+  toggle(k) { if (!this.G) return; this.act(this.full(k)[0] ? '-' + k : k); },
+  async sug(el) {
+    const box = el.querySelector('#clS'); if (!box || !S.allPrices) return;
+    const m = await this.mod(), list = m.find(S.allPrices, el.querySelector('#clQ').value, 3);
+    box.innerHTML = list.map(p => { const pr = m.priceOf(p); return `<button data-id="${esc(p.id)}"><b>+ ${esc(p.name)}</b><span>${pr ? nf(pr.min) + (pr.max !== pr.min ? '–' + nf(pr.max) : '') + ' xats' : L('sin precio', 'no price')}</span></button>`; }).join('');
+  },
+  async draw(el) {
+    if (!el.isConnected) return;
+    if (!S.allPrices) { el.querySelector('#clT').textContent = L('Cargando…', 'Loading…'); return; }
+    const m = await this.mod();
+    if (!this.G) this.G = m.groups(S.allPrices);
+    const main = [['everypower', L('Everypower', 'Everypower')], ['epicos', L('Épicos', 'Epics')], ['colecciones', L('Colecciones', 'Collections')]];
+    const cols = this.G.filter(g => g.col);
+    el.querySelector('#clG').innerHTML = main.map(([k, n]) => { const [all, part] = this.full(k); return `<button data-g="${k}" aria-pressed="${all}" data-part="${part}">${esc(n)}</button>`; }).join('')
+      + `<select aria-label="${L('Una colección', 'A collection')}"><option value="">${L('Una colección…', 'One collection…')}</option>${cols.map(g => `<option value="${esc(g.k)}">${this.full(g.k)[0] ? '✓ ' : ''}${esc(g.es)}</option>`).join('')}</select>`;
+    const t = m.total(S.allPrices, S.calc.sel);
+    el.querySelector('#clT').textContent = t.n ? `${nf(t.min)}${t.max !== t.min ? '–' + nf(t.max) : ''} xats` : '0 xats';
+    const tb = el.querySelector('#clT'); fitText(tb);
+    // si ni con letra chica entra, se redondea: "≈ 117 mil xats"
+    if (t.n && tb.scrollWidth > tb.clientWidth + 1) {
+      const cf = `≈ ${Number(t.max).toLocaleString(S.lang === 'en' ? 'en' : 'es', { notation: 'compact', maximumFractionDigits: 0 })}`;
+      for (const txt of [cf + ' xats', cf]) { tb.textContent = txt; fitText(tb); if (tb.scrollWidth <= tb.clientWidth + 1) break; }
     }
+    el.querySelector('#clD').textContent = t.n ? L(`${nf(t.n)} powers · ≈ ${nf(t.dmin)}–${nf(t.dmax)} días`, `${nf(t.n)} powers · ≈ ${nf(t.dmin)}–${nf(t.dmax)} days`) : L('Suma powers o toca un grupo', 'Add powers or tap a group');
+    // nombre de lo elegido: "Everypower sin épicos", "namegrad + ruby"…
+    const names = []; for (const op of S.calc.ops) { const minus = op.startsWith('-'), k = minus ? op.slice(1) : op; const g = this.G.find(x => x.k === k); const nm = g ? L(g.es, g.en) : ((S.allPrices.find(p => String(p.id) === k.slice(1)) || {}).name || ''); if (nm) names.push((minus ? L('sin ', 'without ') : names.length ? '+ ' : '') + nm); }
+    el.querySelector('#clW').textContent = names.join(' ');
+    const a = el.querySelector('#clA'); a.hidden = !t.n; a.href = new URL('../../tools/calculadora/', location.href).href + '?s=' + S.calc.ops.join(',');
   },
 };
 
@@ -754,6 +796,8 @@ function loadData() {
       S.allPrices = all; S.prices = all.slice(0, 5); S.tick = all.slice(0, 8);
       each('nuevo', el => WIDGETS.nuevo.fill(el));
       each('precio', el => WIDGETS.precio.show(el));
+      each('calc', el => WIDGETS.calc.draw(el));
+      each('adivina', el => { if (!WIDGETS.adivina.st) WIDGETS.adivina.show(el, true); });
       ticker(S.tick);
     }).catch(() => { });
     J(`${API}/countdown`).then(j => {
@@ -819,7 +863,7 @@ $('bTheme').onclick = () => { S.theme = (S.theme + 1) % THEMES.length; applyThem
 
 // ---------- fondo animado (opcional) ----------
 async function background() {
-  const style = Q.get('f'); if (!style) return;
+  const style = Q.has('f') ? Q.get('f') : PRE.f; if (!style) return;
   let mod; try { mod = await import('../../tools/assets/art.js'); } catch (e) { return; }
   const { STYLES, PALETTES } = mod; if (!STYLES[style]) return;
   body.classList.add('art');
@@ -854,6 +898,10 @@ every(7000, () => each('pawn', el => WIDGETS.pawn.show(el)));
 every(9000, () => each('tips', el => WIDGETS.tips.show(el)));
 if (MSG.includes('|')) every(8000, () => each('nota', el => WIDGETS.nota.show(el)));
 every(30000, () => each('combo', el => WIDGETS.combo.load(el)));
+let rkAt = 0;
+const rkRefresh = () => { if (document.visibilityState !== 'visible' || Date.now() - rkAt < 55000) return; rkAt = Date.now(); each('ranking', el => WIDGETS.ranking.load(el)); };
+every(60000, rkRefresh);
+document.addEventListener('visibilitychange', rkRefresh);
 every(15 * 60000, loadData);
 </script>
 </body>

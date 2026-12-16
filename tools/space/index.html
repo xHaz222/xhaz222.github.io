@@ -19,6 +19,9 @@ details.sec[open] > summary::after{content:'–'}
 details.sec > .group{margin-top:10px}
 .rows{display:flex;flex-direction:column;gap:6px}
 .rw{display:flex;gap:6px}
+.xl{display:flex;gap:6px}
+.xl input{flex:1;min-width:0}
+.xl .chip{flex:none}
 .rw input{min-width:0}
 .rw input:first-child{flex:.8}
 .rw input:nth-child(2){flex:1.4}
@@ -55,6 +58,8 @@ details.sec > .group{margin-top:10px}
 
       <details class="sec" open><summary data-en="About you">Sobre ti</summary>
         <div class="group">
+          <div class="xl"><input type="text" id="xu" maxlength="30" placeholder="Tu usuario de xat" data-en-ph="Your xat username" spellcheck="false" autocomplete="off" aria-label="Usuario de xat"><button type="button" class="chip" id="xuGo" data-en="Fill in my data">Traer mis datos</button></div>
+          <p class="hint" data-en="Fills in your name, ID and avatar from your xat profile. Your username is not saved anywhere.">Llena tu nombre, ID y avatar desde tu perfil de xat. Tu usuario no se guarda en ningún lado.</p>
           <div class="row"><label class="f"><span data-en="Name">Nombre</span><input type="text" id="n" maxlength="40"></label><label class="f" style="flex:.7"><span>ID xat</span><input type="text" id="i" maxlength="12"></label></div>
           <label class="f"><span data-en="Phrase or status">Frase o status</span><input type="text" id="s" maxlength="90"></label>
           <label class="f"><span data-en="Place (optional)">Lugar (opcional)</span><input type="text" id="l" maxlength="40"></label>
@@ -101,7 +106,9 @@ details.sec > .group{margin-top:10px}
       </details>
 
       <details class="sec"><summary data-en="Friends">Amigos</summary>
-        <div class="group"><div class="rows" id="fr"></div><button class="addrow" data-add="fr" data-en="+ add friend">+ agregar amigo</button></div>
+        <div class="group">
+          <div class="xl"><input type="text" id="fu" maxlength="30" placeholder="Usuario de xat de tu amigo" data-en-ph="Your friend's xat username" spellcheck="false" autocomplete="off" aria-label="Usuario de xat de tu amigo"><button type="button" class="chip" id="fuGo" data-en="Look up and add">Buscar y agregar</button></div>
+          <div class="rows" id="fr"></div><button class="addrow" data-add="fr" data-en="+ add friend by hand">+ agregar a mano</button></div>
       </details>
 
       <details class="sec"><summary data-en="Music and video">Música y video</summary>
@@ -292,6 +299,35 @@ $('impb').onclick = async () => {
     fill(); update(); toast(L('Link cargado', 'Link loaded'));
   } catch (err) { toast(L('Ese link no es de este generador.', 'That link is not from this generator.')); }
 };
+
+// ---------- datos desde el perfil de xat (solo con el usuario; no se guarda nada) ----------
+const cleanNick = t => String(t || '').replace(/\([^)]*\)/g, '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim().slice(0, 40);
+async function xatProfile(u) {
+  if (!/^[A-Za-z0-9_.\-]{1,30}$/.test(u)) { toast(L('Escribe el usuario, sin espacios', 'Type the username, no spaces')); return null; }
+  try {
+    const j = await fetch('https://xat.com/web_gear/chat/profile2.php?n=' + encodeURIComponent(u), { cache: 'no-store' }).then(r => r.json());
+    const m = (j && ((j.Err && j.Err.Media) || j.Media)) || {};
+    if (!m.id) { toast(L('No encontré ese usuario de xat', 'That xat user was not found')); return null; }
+    const av = String(m.avatar || '').split('#')[0];
+    return { id: String(m.id), name: cleanNick(m.nick) || cleanNick(m.Name) || u, avatar: /^https:\/\//.test(av) ? av : '' };
+  } catch (e) { toast(L('xat no respondió. Prueba otra vez.', 'xat did not answer. Try again.')); return null; }
+}
+async function fillMine() {
+  const pr = await xatProfile($('xu').value.trim()); if (!pr) return;
+  $('n').value = pr.name; $('i').value = pr.id; if (pr.avatar) $('a').value = pr.avatar;
+  update(); toast(L('Listo: nombre, ID y avatar', 'Done: name, ID and avatar'));
+}
+async function addFriend() {
+  const box = $('fr');
+  if (box.children.length >= MAX.fr) return toast(L('Llegaste al máximo', 'You reached the limit'));
+  const pr = await xatProfile($('fu').value.trim()); if (!pr) return;
+  box.insertAdjacentHTML('beforeend', rowHTML('fr', [pr.name, pr.avatar]));
+  $('fu').value = ''; update(); toast(L(`Agregué a ${pr.name}`, `Added ${pr.name}`));
+}
+$('xuGo').onclick = fillMine;
+$('fuGo').onclick = addFriend;
+$('xu').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fillMine(); } });
+$('fu').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addFriend(); } });
 
 // vista previa escalada (una computadora de 1280 px o un celular de 390 px)
 function fit() {

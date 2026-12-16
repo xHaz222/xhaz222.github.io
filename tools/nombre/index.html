@@ -53,6 +53,7 @@
 .stbox{overflow:hidden;white-space:nowrap}
 .req{font-size:13px;color:var(--mute)}
 .req b{color:var(--text);font-weight:600}
+.req a{color:#cfd3f5}
 </style>
 </head>
 <body>
@@ -98,7 +99,7 @@
         <div class="group" data-show="grad wave">
           <span class="gt" data-en="Gradient colors (up to 15)">Colores del degradado (hasta 15)</span>
           <div class="stops" id="stops"></div>
-          <span class="hint" data-en="Ready-made palettes">Paletas listas</span>
+          <div class="row" style="justify-content:space-between;align-items:center"><span class="hint" data-en="Ready-made palettes">Paletas listas</span><button class="chip" id="rnd" type="button" style="flex:none" data-en="Random palette">Paleta al azar</button></div>
           <div class="presets" id="presets"></div>
           <label class="f"><span><span data-en="Rotation">Rotación</span>: <b id="rotv">0°</b></span><input type="range" id="rot" min="0" max="359" value="0"></label>
           <label class="f"><span><span data-en="Shift">Desplazamiento</span>: <b id="shv">0</b></span><input type="range" id="sh" min="0" max="20" value="0"></label>
@@ -175,8 +176,9 @@
         </div>
       </div>
       <div class="note">
-        <div class="codebox"><code id="code"></code><button class="btn" data-copy="#code" data-en="Copy">Copiar</button></div>
+        <div class="codebox"><code id="code"></code><button class="btn" data-copy="#code" data-en="Copy">Copiar</button><button class="btn ghost" id="share" type="button" data-en="Copy link">Copiar link</button></div>
         <p class="req" id="req" style="margin-top:10px"></p>
+        <p class="req" id="cost" style="margin-top:4px" hidden></p>
         <p class="hint" id="how" style="margin-top:6px"></p>
       </div>
     </section>
@@ -185,7 +187,8 @@
 <footer class="foot"></footer>
 
 <script type="module">
-import { shell, L, EN } from '../assets/core.js';
+import { shell, L, EN, copy } from '../assets/core.js';
+import { API_PRICES, total } from '../assets/calc.js';
 shell('nombre');
 const $ = id => document.getElementById(id);
 
@@ -330,7 +333,9 @@ function update() {
       wave: ['Nameglow', 'Namecolor', 'Namegrad', 'Namewave'], flag: ['Nameglow', 'Namecolor', 'Nameflag'] }[S.mode];
     $('req').innerHTML = `${L('Necesitas', 'You need')}: <b>${req.join(', ')}</b>${S.mode !== 'glow' || !$('noglow').checked ? L(', y los powers de color (Red, Green, Blue, Light) para colores propios.', ', plus the color powers (Red, Green, Blue, Light) for custom colors.') : '.'}`;
     $('how').textContent = L('Pega el código al final de tu nombre: haz clic en tu nombre → campo Nombre → Guardar.', 'Paste the code at the end of your name: click your name → Name field → Save.');
+    drawCost(req);
   } else {
+    $('cost').hidden = true;
     $('code').textContent = statusCode();
     const fx = $('sfx').value, u = fx ? UNITS[fx.split('-')[0]] : 0;
     $('req').innerHTML = `${L('Necesitas', 'You need')}: <b>Status${!$('snoglow').checked ? ', Statusglow' : ''}${$('scolon').checked ? ', Statuscolor' : ''}</b>`
@@ -338,6 +343,75 @@ function update() {
     $('how').textContent = L('Escribe el código en el chat como un mensaje normal y envíalo.', 'Type the code in the chat like a normal message and send it.');
   }
 }
+// ---------- cuánto cuestan los powers que hacen falta ----------
+let PRICES = null;
+fetch(API_PRICES).then(r => r.json()).then(j => { PRICES = (j.prices || []).filter(p => p && p.name); update(); }).catch(() => { });
+const nf = n => Number(n).toLocaleString(EN ? 'en' : 'es');
+function drawCost(req) {
+  const box = $('cost');
+  if (!PRICES) { box.hidden = true; return; }
+  const want = req.map(n => n.toLowerCase());
+  const ps = want.map(n => PRICES.find(p => p.name.toLowerCase() === n)).filter(Boolean);
+  if (!ps.length) { box.hidden = true; return; }
+  const t = total(PRICES, ps.map(p => p.id));
+  box.hidden = false;
+  const range = t.min === t.max ? nf(t.min) : `${nf(t.min)}–${nf(t.max)}`;
+  box.innerHTML = t.n && t.max
+    ? `${L('Si te faltan todos', 'If you have none of them')}: <b>≈ ${range} xats</b> ${L('a precio de trade', 'at trade price')} · <a href="../calculadora/?s=${ps.map(p => 'p' + p.id).join(',')}">${L('Armar la compra en la calculadora', 'Plan it in the calculator')} ↗</a>`
+    : `<a href="../calculadora/?s=${ps.map(p => 'p' + p.id).join(',')}">${L('Ver precios en la calculadora', 'See prices in the calculator')} ↗</a>`;
+}
+
+// ---------- paleta al azar (colores que combinan) ----------
+function hsl(h, s, l) {
+  s /= 100; l /= 100;
+  const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+}
+function randomPalette() {
+  const h = Math.random() * 360, r = Math.random();
+  // análogos, complementarios, tríada o un solo tono de claro a intenso
+  const hues = r < .35 ? [h, h + 28, h + 56] : r < .6 ? [h, h + 180] : r < .8 ? [h, h + 120, h + 240] : [h, h, h];
+  return hues.map((x, i) => hsl((x + 360) % 360, 72 + Math.random() * 22, r >= .8 ? 38 + i * 18 : 48 + (i % 2) * 12 + Math.random() * 6));
+}
+$('rnd').onclick = () => { S.stops = randomPalette(); drawStops(); update(); };
+
+// ---------- link para compartir el nombre (todo va en el link; nada se guarda en el navegador) ----------
+function shareLink() {
+  const q = new URLSearchParams();
+  q.set('nm', $('nm').value);
+  q.set('m', S.mode);
+  q.set('g', $('noglow').checked ? '0' : $('glow').value.slice(1));
+  if (S.mode === 'color') q.set('c', $('ncol').value.slice(1));
+  if (S.mode === 'grad' || S.mode === 'wave') {
+    q.set('c', S.stops.map(c => c.slice(1)).join('-'));
+    if (+$('rot').value) q.set('r', $('rot').value);
+    if (+$('sh').value) q.set('s', $('sh').value);
+    if (S.mode === 'wave' && $('wspeed').value) q.set('w', $('wspeed').value);
+  }
+  if (S.mode === 'flag') { q.set('cc', $('cc').value); if (S.fmods.size) q.set('f', [...S.fmods].join('')); }
+  if (EN) q.set('lang', 'en');
+  return location.origin + location.pathname + '?' + q.toString();
+}
+$('share').onclick = () => copy(shareLink());
+function loadShared() {
+  const q = new URLSearchParams(location.search), hex = v => /^[0-9a-f]{6}$/i.test(v || '') ? '#' + v.toLowerCase() : null;
+  if (['glow', 'color', 'grad', 'wave', 'flag'].includes(q.get('m'))) {
+    S.mode = q.get('m');
+    document.querySelectorAll('#mode .chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === S.mode));
+  }
+  if (q.get('g') === '0') $('noglow').checked = true; else if (hex(q.get('g'))) $('glow').value = hex(q.get('g'));
+  if (S.mode === 'color' && hex(q.get('c'))) $('ncol').value = hex(q.get('c'));
+  const cs = (q.get('c') || '').split('-').map(hex).filter(Boolean).slice(0, 15);
+  if ((S.mode === 'grad' || S.mode === 'wave') && cs.length >= 2) S.stops = cs;
+  if (/^\d{1,3}$/.test(q.get('r') || '') && +q.get('r') < 360) $('rot').value = q.get('r');
+  if (/^\d{1,2}$/.test(q.get('s') || '') && +q.get('s') <= 20) $('sh').value = q.get('s');
+  if ([...$('wspeed').options].some(o => o.value === q.get('w'))) $('wspeed').value = q.get('w');
+  if ([...$('cc').options].some(o => o.value === q.get('cc'))) $('cc').value = q.get('cc');
+  for (const f of (q.get('f') || '').split('')) if ('redu'.includes(f) && f) { S.fmods.add(f); document.querySelector(`#fmods [data-f="${f}"]`)?.setAttribute('aria-pressed', 'true'); }
+}
+loadShared();
+
 const sty = document.createElement('style');
 sty.textContent = '@keyframes flagrot{to{background-position:200% 0}}@keyframes flagud{0%,100%{background-position:0 0}50%{background-position:0 100%}}';
 document.head.appendChild(sty);
