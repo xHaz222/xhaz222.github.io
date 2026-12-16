@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Group menu as a dropdown · idea by xHaz</title>
+<meta name="description" content="A proposal for xat's group pages: the explore, store and group menus as simple dropdowns instead of a full-width mega menu, and an edit your xat button in the chat box.">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#060922;overflow:hidden}
+body{font-family:Poppins,system-ui,sans-serif;color:#e9ecff}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer;padding:0;text-align:left}
+a{color:inherit}
+:focus-visible{outline:2px solid #8ea0ff;outline-offset:2px}
+
+/* el diseño mide 1920×1080 y se escala para entrar entero en cualquier pantalla */
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;
+  background:radial-gradient(900px 520px at 60% 22%,rgba(55,80,255,.16),transparent 70%),radial-gradient(700px 500px at 8% 92%,rgba(110,60,255,.12),transparent 70%),#060922}
+.stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.2px 1.2px at 12% 30%,#fff8,transparent),radial-gradient(1px 1px at 22% 72%,#fff6,transparent),radial-gradient(1.4px 1.4px at 38% 46%,#fff7,transparent),radial-gradient(1px 1px at 47% 88%,#fff5,transparent),radial-gradient(1.2px 1.2px at 86% 24%,#fff6,transparent),radial-gradient(1px 1px at 64% 92%,#fff5,transparent),radial-gradient(1.3px 1.3px at 92% 62%,#fff7,transparent),radial-gradient(1px 1px at 84% 86%,#fff5,transparent),radial-gradient(1.2px 1.2px at 6% 58%,#fff6,transparent)}
+
+/* barra de arriba */
+.bar{position:absolute;left:0;right:0;top:0;height:92px;background:linear-gradient(180deg,#121a5e,#0c1142);border-bottom:1px solid rgba(90,120,255,.35);box-shadow:0 10px 40px rgba(0,0,0,.35);z-index:3}
+.ghost{position:absolute;left:44px;top:22px;display:flex;align-items:center;gap:14px;opacity:.28}
+.ghost i{display:block;width:54px;height:46px;border-radius:14px;background:#7f8cff}
+.ghost b{display:block;width:150px;height:16px;border-radius:8px;background:#aab3ff;margin-bottom:9px}
+.ghost s{display:block;width:330px;height:9px;border-radius:5px;background:#8c95e8}
+.nav{position:absolute;left:806px;top:18px;display:flex;gap:36px}
+.nb{width:60px;height:56px;border-radius:14px;display:grid;place-items:center;color:#d4daff;opacity:.9;position:relative;transition:background .15s,color .15s}
+.nb:hover,.nb.hov{background:rgba(255,255,255,.07);opacity:1}
+.nb[aria-expanded="true"]{background:rgba(255,255,255,.12);color:#fff;opacity:1;box-shadow:0 0 0 1px rgba(150,170,255,.35) inset}
+.nb[aria-expanded="true"]::after{content:'';position:absolute;left:50%;bottom:-2px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:#8ea0ff}
+.right{position:absolute;right:30px;top:12px;height:68px;display:flex;align-items:center;gap:16px}
+.av{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#c9cfef 0 22%,transparent 23%),radial-gradient(circle at 50% 100%,#c9cfef 0 42%,transparent 43%),#2b3373;border:2px solid #4b59c9;box-shadow:0 0 0 4px rgba(75,89,201,.18)}
+.globe{width:44px;height:44px;display:grid;place-items:center;color:#d4daff}
+
+/* último power (idea anterior), en chico */
+.pill{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px 0 6px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(130,155,255,.32);transition:background .2s,border-color .2s}
+.pill:hover{background:rgba(255,255,255,.1);border-color:rgba(160,180,255,.55)}
+.pill .pic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative;background:linear-gradient(140deg,#7fd3ff,#3d6bff);overflow:hidden}
+.pill .pic img{position:absolute;inset:4px;width:30px;height:30px;object-fit:contain}
+.pill .t{display:flex;flex-direction:column;line-height:1.15}
+.pill small{font-size:12px;font-weight:500;color:#ffd23f}
+.pill strong{font-size:16px;font-weight:600;color:#fff;white-space:nowrap}
+.pill strong em{font-style:normal;font-weight:400;font-size:13px;color:#9fa9e8;margin-left:6px}
+.pill.cd .pic{background:conic-gradient(#ffd23f 0 var(--p,72%),rgba(255,255,255,.12) var(--p,72%) 100%)}
+.pill.cd .pic::after{content:'';position:absolute;inset:5px;border-radius:50%;background:#101650}
+.pill.cd .pic svg{position:relative;z-index:1}
+.pill.cd strong{font-variant-numeric:tabular-nums}
+.pop{position:absolute;right:250px;top:100px;width:320px;padding:16px;border-radius:14px;background:linear-gradient(180deg,#151c46,#10153a);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55);z-index:6;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .16s,transform .16s}
+.pop.open{opacity:1;transform:none;pointer-events:auto}
+.pop h4{font-size:19px;font-weight:600;display:flex;align-items:center;gap:10px}
+.pop h4 img{width:34px;height:34px;object-fit:contain}
+.pop h4 svg + img{margin-left:-36px}
+.pop dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin-top:12px;font-size:14px}
+.pop dt{color:#9aa3d9}
+.pop dd{font-weight:500;text-align:right}
+
+/* el chat de la sala, de fondo, para ver cuánto tapa el menú */
+.chat{position:absolute;left:700px;top:148px;width:860px;height:610px;border-radius:22px;border:2px solid rgba(90,120,255,.6);box-shadow:0 0 44px rgba(60,90,255,.35);overflow:hidden;
+  background:radial-gradient(420px 260px at 78% 30%,rgba(255,170,120,.35),transparent 70%),radial-gradient(520px 320px at 20% 80%,rgba(120,210,255,.28),transparent 70%),linear-gradient(135deg,#4e5bc9,#7d6fd9 55%,#5a8fd8)}
+.chat .msgs{position:absolute;left:18px;top:18px;width:610px;bottom:90px;border-radius:14px;background:rgba(255,255,255,.18)}
+.chat .row{display:flex;gap:12px;align-items:center;padding:12px 16px}
+.chat .row i{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55);flex:none}
+.chat .row span{display:block;height:11px;border-radius:6px;background:rgba(20,24,70,.35)}
+.chat .row span+span{margin-top:8px;background:rgba(20,24,70,.55)}
+.chat .users{position:absolute;right:18px;top:18px;width:196px;bottom:90px;border-radius:14px;background:rgba(255,255,255,.18);padding:12px}
+.chat .users b{display:block;height:24px;border-radius:12px;background:rgba(20,30,110,.6);margin-bottom:12px}
+.chat .users span{display:flex;gap:8px;align-items:center;margin:11px 2px}
+.chat .users span::before{content:'';width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.55)}
+.chat .users span::after{content:'';height:9px;flex:1;border-radius:5px;background:rgba(20,24,70,.4)}
+.chat .input{position:absolute;left:18px;right:230px;bottom:18px;height:56px;border-radius:14px;background:rgba(255,255,255,.22)}
+.chat .users{bottom:150px}
+.cbtn{position:absolute;right:18px;width:196px;height:52px;border-radius:26px;display:grid;place-items:center;font-weight:600;font-size:16px;color:#fff;background:#1b2585;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.cbtn.b1{bottom:80px}
+.cbtn.b2{bottom:18px}
+.cbtn.new{background:linear-gradient(180deg,#3d5cff,#2338cc);box-shadow:0 0 0 3px #ffd23f,0 0 28px rgba(255,210,63,.5)}
+.note{position:absolute;left:1600px;top:560px;width:280px;padding:14px 16px;border-radius:14px;background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35)}
+.note::before{content:'';position:absolute;left:-60px;top:72px;width:60px;height:2px;background:#ffd23f}
+.note::after{content:'';position:absolute;left:-64px;top:69px;width:8px;height:8px;border-radius:50%;background:#ffd23f}
+.note small{display:block;font-size:12.5px;font-weight:500;color:#ffd23f}
+.note b{display:block;font-size:19px;font-weight:600;margin:4px 0 6px}
+.note p{font-size:14px;line-height:1.5;color:#c3caf5}
+
+/* menús desplegables */
+.dd{position:absolute;top:100px;left:0;z-index:5;border-radius:14px;background:linear-gradient(180deg,#151c46,#10153a);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55);padding:8px;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .16s,transform .16s}
+.dd.open{opacity:1;transform:none;pointer-events:auto}
+.dd::before{content:'';position:absolute;top:-7px;left:var(--cx,50%);width:13px;height:13px;margin-left:-6.5px;transform:rotate(45deg);background:#151c46;border-left:1px solid rgba(255,255,255,.1);border-top:1px solid rgba(255,255,255,.1)}
+#dd-group{width:300px}
+#dd-store{width:300px}
+#dd-explore{width:384px}
+.hd{display:flex;align-items:center;gap:12px;padding:8px 10px 12px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.08)}
+.hd .gi{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none;font-weight:700;font-size:17px;color:#fff;background:linear-gradient(135deg,#6d5dfc,#2fb4ff)}
+.hd .gi.gold{background:linear-gradient(135deg,#ffb938,#ffe27a);color:#3a2500}
+.hd .gi svg{width:22px;height:22px}
+.hd b{display:block;font-size:17px;font-weight:600;line-height:1.2}
+.hd small{display:block;font-size:12.5px;color:#9aa3d9;line-height:1.3}
+.it{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border-radius:9px;font-size:15.5px;line-height:1.25;color:#e9ecff;transition:background .12s}
+.it svg{width:20px;height:20px;flex:none;color:#aab4ff}
+.it:hover,.it.hov,.it:focus-visible{background:rgba(255,255,255,.08)}
+.it .d{display:none;font-size:12.5px;color:#9aa3d9;margin-top:1px}
+#stage.full .it .d{display:block}
+#stage.full .it{padding:9px 10px}
+.it.gold svg{color:#ffd23f}
+.it.warn,.it.warn svg{color:#ff9d9d}
+.sep{height:1px;background:rgba(255,255,255,.08);margin:6px 6px}
+
+/* explore: buscador y promocionadas */
+.search{display:flex;align-items:center;gap:10px;margin:4px 4px 10px;padding:0 12px;height:42px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}
+.search svg{width:18px;height:18px;color:#9aa3d9;flex:none}
+.search input{flex:1;height:100%;font-size:14.5px;outline:none}
+.search input::placeholder{color:#8f98cf}
+.ph{display:flex;align-items:baseline;justify-content:space-between;margin:2px 10px 8px}
+.ph b{font-size:14px;font-weight:600;color:#ffd23f}
+.ph span{font-size:12.5px;color:#9aa3d9}
+.langs{display:flex;gap:6px;margin:0 8px 6px;flex-wrap:wrap}
+.langs button{font-size:12.5px;font-weight:500;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.06);color:#c3caf5}
+.langs button[aria-pressed="true"]{background:#2f47ff;color:#fff}
+.langs button[data-more]{background:none;color:#8f98cf;padding:4px 6px}
+.rooms{max-height:262px;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a4390 transparent}
+.pr{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:11px;align-items:center;padding:7px 8px;border-radius:9px;text-decoration:none;transition:background .12s}
+.pr:hover,.pr.hov{background:rgba(255,255,255,.08)}
+.pr .th{width:54px;height:36px;border-radius:8px;background:#2a3170 center/cover no-repeat;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff}
+.pr b{display:block;font-size:14.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr p{font-size:12.5px;color:#9aa3d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .tl{font-size:12px;color:#9aa3d9;white-space:nowrap}
+.empty{padding:12px 10px;color:#9aa3d9;font-size:13.5px;line-height:1.4}
+.empty b{display:block;color:#e9ecff;font-weight:600}
+
+/* explicación */
+.intro{position:absolute;left:96px;top:170px;width:540px}
+.tag{display:inline-block;font-size:14px;font-weight:500;color:#ffd23f;padding:6px 14px;border-radius:999px;background:rgba(255,210,63,.1);border:1px solid rgba(255,210,63,.35)}
+.intro h1{margin:18px 0 14px;font-size:50px;line-height:1.08;font-weight:700;letter-spacing:-.015em}
+.lead{font-size:19px;line-height:1.5;color:#b8c0f5;max-width:36ch}
+.menus{margin-top:34px;display:flex;flex-direction:column;gap:8px}
+.mi{display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:center;padding:10px 12px 10px 10px;border-radius:14px;transition:background .15s}
+.mi:hover,.mi.hov{background:rgba(255,255,255,.05)}
+.mi .ic{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.07);color:#d4daff}
+.mi b{display:block;font-size:19px;font-weight:600}
+.mi p{font-size:14.5px;line-height:1.45;color:#aab2ea}
+.view{position:absolute;left:96px;bottom:84px;display:flex;align-items:center;gap:10px;font-size:15px;color:#9fa9e8}
+.view button{font-weight:500;font-size:14px;padding:8px 15px;border-radius:999px;background:rgba(255,255,255,.07);color:#cfd5ff;border:1px solid rgba(130,155,255,.3)}
+.view button[aria-pressed="true"]{background:#2f47ff;color:#fff;border-color:#6f86ff}
+.live{position:absolute;right:64px;bottom:40px;font-size:13.5px;color:#6f78b8}
+.live a{color:#9fa9e8}
+
+#cur{position:absolute;left:0;top:0;width:28px;height:28px;z-index:9;pointer-events:none;display:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+#cur.click::after{content:'';position:absolute;left:-14px;top:-14px;width:30px;height:30px;border-radius:50%;border:3px solid #ffd23f}
+@media (prefers-reduced-motion:reduce){.dd,.pop,.it,.pr,.nb{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="stars"></div>
+
+  <div class="chat" aria-hidden="true">
+    <div class="msgs">
+      <div class="row"><i></i><div style="flex:1"><span style="width:90px"></span><span style="width:300px"></span></div></div>
+      <div class="row"><i></i><div style="flex:1"><span style="width:70px"></span><span style="width:420px"></span></div></div>
+      <div class="row"><i></i><div style="flex:1"><span style="width:110px"></span><span style="width:250px"></span></div></div>
+      <div class="row"><i></i><div style="flex:1"><span style="width:80px"></span><span style="width:380px"></span></div></div>
+      <div class="row"><i></i><div style="flex:1"><span style="width:95px"></span><span style="width:330px"></span></div></div>
+      <div class="row"><i></i><div style="flex:1"><span style="width:60px"></span><span style="width:200px"></span></div></div>
+    </div>
+    <div class="users"><b></b><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="input"></div>
+    <div class="cbtn b1 new">edit your xat</div>
+    <div class="cbtn b2">disconnect</div>
+  </div>
+  <div class="note" id="note"><small>idea for the chat box</small><b>“edit your xat”</b><p>in place of “Get a Chat Box”, to jump straight to editing your own chat. Anyone without a chat yet would still see “Get a Chat Box”.</p></div>
+
+  <header class="bar">
+    <div class="ghost" aria-hidden="true"><i></i><div><b></b><s></s></div></div>
+    <nav class="nav" aria-label="Menus">
+      <button class="nb" id="nb-explore" data-m="explore" aria-label="explore" aria-haspopup="menu" aria-expanded="false" aria-controls="dd-explore"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.5 3.4 6L4.6 21l4.5-2.5c.9.2 1.9.3 2.9.3 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg></button>
+      <button class="nb" id="nb-store" data-m="store" aria-label="store" aria-haspopup="menu" aria-expanded="false" aria-controls="dd-store"><svg width="32" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 8V7a5 5 0 0 1 10 0v1h2.2l1 13H3.8l1-13H7zm2 0h6V7a3 3 0 0 0-6 0v1z"/></svg></button>
+      <button class="nb" id="nb-group" data-m="group" aria-label="group" aria-haspopup="menu" aria-expanded="false" aria-controls="dd-group"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.6 3.2l6.2 6.2-2.8 2.8-1.4-1.4-9.9 9.9a2 2 0 0 1-2.8-2.8l9.9-9.9-1.4-1.4 2.2-3.4z"/></svg></button>
+    </nav>
+    <div class="right">
+      <button class="pill" id="pill" aria-haspopup="dialog" aria-expanded="false"></button>
+      <div class="av" aria-hidden="true"></div>
+      <div class="globe" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c2.6 2.6 3.9 5.6 3.9 9.2s-1.3 6.6-3.9 9.2M12 2.8C9.4 5.4 8.1 8.4 8.1 12s1.3 6.6 3.9 9.2"/></svg></div>
+    </div>
+  </header>
+
+  <section class="intro">
+    <span class="tag">Idea for the group pages</span>
+    <h1>Simple dropdowns, like old xat</h1>
+    <p class="lead">The same options as the mega menu, in a short list under each button. It never goes from side to side, so the chat and its background stay in view.</p>
+    <div class="menus">
+      <button class="mi" data-m="group"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M14.6 3.2l6.2 6.2-2.8 2.8-1.4-1.4-9.9 9.9a2 2 0 0 1-2.8-2.8l9.9-9.9-1.4-1.4 2.2-3.4z"/></svg></span><span><b>group</b><p>events, customize, xatframe, embed, fullscreen, message, support and report</p></span></button>
+      <button class="mi" data-m="explore"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.5 3.4 6L4.6 21l4.5-2.5c.9.2 1.9.3 2.9.3 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg></span><span><b>explore</b><p>search, promoted chats by language, categories, help and trade</p></span></button>
+      <button class="mi" data-m="store"><span class="ic"><svg width="22" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 8V7a5 5 0 0 1 10 0v1h2.2l1 13H3.8l1-13H7zm2 0h6V7a3 3 0 0 0-6 0v1z"/></svg></span><span><b>store</b><p>xats and days, aces, auctions, convert, shortname, buy or promote a chat</p></span></button>
+    </div>
+  </section>
+  <div class="view" id="view"><span>Menu style:</span><button data-v="simple" aria-pressed="true">simple</button><button data-v="full" aria-pressed="false">with descriptions</button></div>
+
+  <div class="dd" id="dd-group" role="menu" aria-label="group">
+    <div class="hd"><span class="gi" id="gi">L</span><span><b id="gname">lab</b><small>Manage this chat</small></span></div>
+    <div id="gi-items"></div>
+  </div>
+  <div class="dd" id="dd-store" role="menu" aria-label="store">
+    <div class="hd"><span class="gi gold" id="st-ic"></span><span><small>welcome to</small><b>xat store</b></span></div>
+    <div id="st-items"></div>
+  </div>
+  <div class="dd" id="dd-explore" role="menu" aria-label="explore">
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="q" type="search" placeholder="search for chats..." autocomplete="off" aria-label="search for chats"></label>
+    <div class="ph"><b>promoted chats</b><span id="pcount"></span></div>
+    <div class="langs" id="langs"></div>
+    <div class="rooms" id="rooms"></div>
+    <div class="sep"></div>
+    <div id="ex-items"></div>
+  </div>
+  <div class="pop" id="pop" role="dialog" aria-label="Power details"></div>
+
+  <p class="live" id="live"></p>
+  <svg id="cur" viewBox="0 0 24 24"><path d="M4 2l15 11-6.6 1.2L16 21l-3 1.4-3.6-6.9L4 20z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+const Q = new URLSearchParams(location.search), DEMO_MODE = Q.has('gif') || Q.has('demo');
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const nf = n => Number(n).toLocaleString('en');
+const J = u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $('stage').style.transform = `translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize', fit); fit();
+
+// íconos de línea propios
+const I = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC = {
+  events: I('<path d="M5 20V11M12 20V4M19 20v-7"/>'),
+  customize: I('<path d="M4 7h9M17 7h3M4 17h4M12 17h8"/><circle cx="15" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),
+  xatframe: I('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9.5h17"/>'),
+  embed: I('<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>'),
+  fullscreen: I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  message: I('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/>'),
+  support: I('<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.5a2.4 2.4 0 1 1 3.3 2.2c-.7.3-1 .8-1 1.5v.4"/><path d="M12 16.8v.2"/>'),
+  report: I('<path d="M5 21V4M5 4.5h11l-2.2 4 2.2 4H5"/>'),
+  xats: I('<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>'),
+  aces: I('<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M12 8.3l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/>'),
+  auctions: I('<path d="M14 3.5l6.5 6.5-3 3L11 6.5zM12.5 8l-8 8a1.8 1.8 0 0 0 2.5 2.5l8-8M4 21h9"/>'),
+  convert: I('<path d="M5 8h13l-3.5-3.5M19 16H6l3.5 3.5"/>'),
+  shortname: I('<path d="M3.5 12.5v-8h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.3"/>'),
+  buygroup: I('<path d="M12 4c-4.7 0-8.5 3-8.5 6.8 0 2 1 3.8 2.8 5L5.5 20l4-2.1c.8.2 1.6.3 2.5.3 4.7 0 8.5-3 8.5-6.8S16.7 4 12 4z"/><path d="M12 8.2v5.6M9.2 11h5.6"/>'),
+  promote: I('<path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5"/>'),
+  categories: I('<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>'),
+  create: I('<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>'),
+};
+// textos tomados del propio menú de xat
+const MENUS = {
+  group: [['events', 'events', 'moderation history and stats'], ['customize', 'customize', 'permissions required'], ['xatframe', 'xatframe', 'configure xatframe settings'], ['embed', 'embed', 'add this chat to your site'], ['fullscreen', 'fullscreen', 'open this chat in fullscreen'], ['message', 'message', 'contact the group owner'], ['support', 'support', 'get help with xat'], '-', ['report', 'report', 'report something inappropriate', 'warn']],
+  store: [['xats', 'get xats and days', 'buy powers, aces and more', 'gold'], ['aces', 'aces', 'subscribe to exclusive xat aces'], ['auctions', 'auctions', ''], ['convert', 'convert xats and days', 'xats to days and days to xats'], ['shortname', 'buy a shortname', 'be even cooler'], ['buygroup', 'buy a chat group', 'found a non used group? Buy it'], ['promote', 'promote a chat group', 'promote your chat group']],
+  explore: [['categories', 'explore all categories', ''], ['create', 'create your own chat', ''], ['support', 'help', 'get help with xat'], ['convert', 'trade', 'trading xats, days and powers']],
+};
+const items = list => list.map(x => x === '-' ? '<div class="sep" role="separator"></div>' : `<button class="it${x[3] ? ' ' + x[3] : ''}" role="menuitem">${IC[x[0]]}<span>${esc(x[1])}${x[2] ? `<span class="d">${esc(x[2])}</span>` : ''}</span></button>`).join('');
+$('gi-items').innerHTML = items(MENUS.group);
+$('st-items').innerHTML = items(MENUS.store);
+$('st-ic').innerHTML = IC.xats;
+$('ex-items').innerHTML = items(MENUS.explore);
+
+// abrir y cerrar, cada menú bajo su botón
+let openM = null;
+function place(m) {
+  const b = $('nb-' + m), d = $('dd-' + m);
+  const cx = b.offsetLeft + b.parentElement.offsetLeft + b.offsetWidth / 2;
+  const w = d.offsetWidth, left = Math.max(16, Math.min(1920 - w - 16, cx - w / 2));
+  d.style.left = left + 'px'; d.style.setProperty('--cx', (cx - left) + 'px');
+}
+function openMenu(m) {
+  closeAll();
+  if (!m) return;
+  openM = m; place(m);
+  $('dd-' + m).classList.add('open'); $('nb-' + m).setAttribute('aria-expanded', 'true');
+}
+function closeAll() {
+  openM = null;
+  document.querySelectorAll('.dd').forEach(d => d.classList.remove('open'));
+  document.querySelectorAll('.nb').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  $('pop').classList.remove('open'); $('pill').setAttribute('aria-expanded', 'false');
+}
+document.querySelectorAll('.nb').forEach(b => b.onclick = e => { e.stopPropagation(); openMenu(openM === b.dataset.m ? null : b.dataset.m); });
+document.querySelectorAll('.mi').forEach(b => b.onclick = e => { e.stopPropagation(); openMenu(b.dataset.m); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && openM) { const m = openM; closeAll(); $('nb-' + m).focus(); }
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && openM) {
+    const its = [...$('dd-' + openM).querySelectorAll('.it,.pr')]; if (!its.length) return;
+    const i = its.indexOf(document.activeElement); e.preventDefault();
+    its[(i + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length].focus();
+  }
+});
+$('stage').addEventListener('click', e => { if (!e.target.closest('.dd,.pop,.nb,.mi,#pill,#view')) closeAll(); });
+$('view').onclick = e => { const b = e.target.closest('button'); if (!b) return; setView(b.dataset.v); };
+function setView(v) {
+  $('stage').classList.toggle('full', v === 'full');
+  document.querySelectorAll('#view button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v));
+  if (openM) place(openM);
+}
+
+// ---------- promocionadas (dentro de explore) ----------
+const S = { promo: {}, lang: 'es', power: null, cd: null };
+const LANGS = { es: 'Español', en: 'English', pt: 'Português', fr: 'Français', it: 'Italiano', de: 'Deutsch', tr: 'Türkçe', ro: 'Română', pl: 'Polski', nl: 'Nederlands', ar: 'العربية', th: 'ไทย', hr: 'Hrvatski', sr: 'Srpski', bs: 'Bosanski' };
+const now = () => tFake != null ? tFake : Date.now();
+let tFake = null;
+function langOrder() {
+  const keys = Object.keys(S.promo).filter(k => LANGS[k] && (S.promo[k] || []).length);
+  return ['es', 'en', 'pt'].filter(k => keys.includes(k)).concat(keys.filter(k => !['es', 'en', 'pt'].includes(k)).sort());
+}
+function drawLangs() {
+  const order = langOrder();
+  if (!order.includes(S.lang)) S.lang = order[0];
+  const shown = S.allLangs ? order : order.slice(0, 3);
+  if (!shown.includes(S.lang)) shown[shown.length - 1] = S.lang;
+  $('langs').innerHTML = shown.map(k => `<button data-l="${k}" aria-pressed="${k === S.lang}">${LANGS[k]}</button>`).join('')
+    + (order.length > 3 ? `<button data-more="1" aria-expanded="${!!S.allLangs}">${S.allLangs ? 'less' : `+${order.length - 3} more`}</button>` : '');
+  const total = order.reduce((a, k) => a + S.promo[k].length, 0);
+  $('pcount').textContent = total ? `${total} right now` : '';
+}
+function roomRow(r) {
+  const name = String(r.n || ''), left = r.t ? Math.round((r.t * 1000 - now()) / 60000) : 0;
+  const pic = /^https:\/\//.test(r.a || '');
+  const bg = pic ? `background-image:url('${String(r.a).replace(/['()\\]/g, '')}')` : `background:${r.g || 'linear-gradient(135deg,#2f47ff,#9b5cff)'}`;
+  const tl = r.on ? esc(r.on) : left > 0 ? (left < 60 ? left + ' min' : Math.round(left / 60) + ' h') : '';
+  return `<a class="pr" role="menuitem" href="https://xat.com/${encodeURIComponent(name)}" target="_blank" rel="noopener"><span class="th" style="${bg}">${pic ? '' : esc(name[0] || '')}</span><span><b>${esc(name)}</b><p>${esc(String(r.d || '').replace(/\s+/g, ' ').trim())}</p></span><span class="tl">${tl}</span></a>`;
+}
+function drawRooms() {
+  const q = $('q').value.trim().toLowerCase();
+  $('langs').style.display = q ? 'none' : '';
+  let list;
+  if (q) {
+    list = langOrder().flatMap(k => S.promo[k]).filter(r => (String(r.n) + ' ' + String(r.d || '')).toLowerCase().includes(q));
+    if (!list.length) { $('rooms').innerHTML = '<p class="empty"><b>no results found</b>try another name or check the spelling</p>'; return; }
+  } else list = S.promo[S.lang] || [];
+  $('rooms').innerHTML = list.length ? list.slice(0, 20).map(roomRow).join('') : '<p class="empty">No promoted chats right now.</p>';
+}
+$('langs').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.more) S.allLangs = !S.allLangs; else S.lang = b.dataset.l; drawLangs(); drawRooms(); };
+$('q').oninput = drawRooms;
+
+// ---------- último power (chico, a la izquierda del avatar) ----------
+const STAR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.6 6.4L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.6z"/></svg>';
+const CLOCK = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>';
+const hms = s => [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(v => String(Math.max(0, v)).padStart(2, '0')).join(':');
+const icon = p => DEMO_MODE || !p ? STAR : `${STAR}<img src="https://xat.com/images/smw/${encodeURIComponent(p.name)}.png" alt="" onload="this.previousElementSibling && this.previousElementSibling.remove()" onerror="this.remove()">`;
+function drawPill() {
+  const b = $('pill');
+  if (S.cd && S.cd.end > now()) {
+    const left = Math.round((S.cd.end - now()) / 1000);
+    b.className = 'pill cd'; b.style.setProperty('--p', `${Math.round(100 - left / S.cd.total * 100)}%`);
+    b.innerHTML = `<span class="pic">${CLOCK}</span><span class="t"><small>next power in</small><strong>${hms(left)}</strong></span>`;
+    return;
+  }
+  const p = S.power; b.className = 'pill';
+  b.innerHTML = p ? `<span class="pic">${icon(p)}</span><span class="t"><small>new power</small><strong>${esc(p.name)}<em>ID ${esc(p.id)}</em></strong></span>`
+    : `<span class="pic">${STAR}</span><span class="t"><small>new power</small><strong>…</strong></span>`;
+}
+$('pill').onclick = e => {
+  e.stopPropagation(); const p = S.power; if (!p || $('pill').classList.contains('cd')) return;
+  const o = !$('pop').classList.contains('open'); closeAll(); if (!o) return;
+  $('pop').innerHTML = `<h4>${icon(p).replace('width="20" height="20"', 'width="28" height="28"')}${esc(p.name)}</h4><dl><dt>ID</dt><dd>${esc(p.id)}</dd><dt>released</dt><dd>${esc(p.released || '—')}</dd><dt>store</dt><dd>${esc(p.store_price || '—')}</dd><dt>fair trade</dt><dd>${+p.fairtrade_max_xats > 0 ? `${nf(p.fairtrade_min_xats)}–${nf(p.fairtrade_max_xats)} xats` : 'not yet'}</dd></dl>`;
+  $('pop').classList.add('open'); $('pill').setAttribute('aria-expanded', 'true');
+};
+
+// ---------- datos reales ----------
+function loadLive() {
+  $('live').innerHTML = 'Promoted chats come live from xat, and the latest power from <a href="https://xatblog.net" target="_blank" rel="noopener">xatblog</a>.';
+  J('https://api.xatblog.net/prices').then(j => {
+    const today = Date.now(), dt = s => { const m = /^(\d+)\/(\d+)\/(\d+)/.exec(s || ''); return m ? Date.UTC(+m[3], m[2] - 1, +m[1]) : 0; };
+    const list = (j.prices || []).filter(p => p && p.name && p.type !== 'supers' && dt(p.released) && dt(p.released) <= today);
+    list.sort((a, b) => dt(b.released) - dt(a.released) || b.id - a.id);
+    S.power = list[0] || null; drawPill();
+  }).catch(() => { });
+  J('https://api.xatblog.net/countdown').then(c => {
+    if (c && c.status_code === 'counting' && +c.remaining_int > 0) { S.cd = { end: Date.now() + c.remaining_int * 1000, total: Math.max(+c.remaining_int, 3600) }; drawPill(); }
+  }).catch(() => { });
+  J('https://xat.com/json/promo.php?c=' + Date.now()).then(p => { S.promo = p || {}; drawLangs(); drawRooms(); })
+    .catch(() => { $('rooms').innerHTML = '<p class="empty">The promoted list could not be loaded.</p>'; });
+  setInterval(() => { if (S.cd) drawPill(); }, 1000);
+}
+
+// ---------- modo demo / GIF: datos fijos ----------
+const DEMO = {
+  power: { id: 759, name: 'arctic', released: '12/11/2026', store_price: '15 days', fairtrade_min_xats: 200, fairtrade_max_xats: 220 },
+  promo: {
+    es: [{ n: 'xHaz', d: 'Tools, radio y eventos', on: '42 online', g: 'linear-gradient(135deg,#3a3d46,#8d8f9b 60%,#d6d6dc)' }, { n: 'MusicaLatina', d: 'Radio 24/7 y noches de karaoke', on: '318 online', g: 'linear-gradient(135deg,#ff5f6d,#ffc371)' }, { n: 'Charlemos', d: 'Para conocer gente nueva', on: '121 online', g: 'linear-gradient(135deg,#11998e,#38ef7d)' }, { n: 'TriviaNoche', d: 'Preguntas con premios cada noche', on: '88 online', g: 'linear-gradient(135deg,#fc466b,#3f5efb)' }, { n: 'AnimeClub', d: 'Maratones y quizzes', on: '97 online', g: 'linear-gradient(135deg,#1e3c72,#2a5298 50%,#6dd5ed)' }],
+    en: [{ n: 'TradeZone', d: 'Fair trades with verified owners', on: '205 online', g: 'linear-gradient(135deg,#0f9b8e,#73f0c3)' }, { n: 'KpopStage', d: 'Fan events every Friday', on: '156 online', g: 'linear-gradient(135deg,#7b2ff7,#f107a3)' }, { n: 'ChillLounge', d: 'Lo-fi radio and good talks', on: '64 online', g: 'linear-gradient(135deg,#434343,#7f7fd5)' }, { n: 'GameNight', d: 'Weekly tournaments', on: '73 online', g: 'linear-gradient(135deg,#f7971e,#ffd200)' }],
+    pt: [{ n: 'RadioMix', d: 'A rádio da boa amizade', on: '142 online', g: 'linear-gradient(135deg,#ff512f,#dd2476)' }, { n: 'Papo10', d: 'Bate-papo o dia todo', on: '96 online', g: 'linear-gradient(135deg,#00c6ff,#0072ff)' }],
+    fr: [{ n: 'Bonsoir', d: 'Discussions du soir', on: '51 online', g: 'linear-gradient(135deg,#355c7d,#c06c84)' }],
+    it: [{ n: 'Piazza', d: 'Chiacchiere e musica', on: '38 online', g: 'linear-gradient(135deg,#56ab2f,#a8e063)' }],
+  },
+};
+if (DEMO_MODE) {
+  S.power = DEMO.power; S.promo = DEMO.promo;
+  drawLangs(); drawRooms(); drawPill();
+  if (Q.has('gif')) { $('cur').style.display = 'block'; document.querySelectorAll('.dd,.pop,.it,.pr,.nb').forEach(e => e.style.transition = 'none'); }
+} else { drawPill(); loadLive(); }
+if (Q.get('v') === 'full') setView('full');
+// se abre solo el menú de grupo para que la idea se vea de una
+openMenu(Q.get('open') || 'group');
+</script>
+</body>
+</html>
