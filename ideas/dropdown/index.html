@@ -28,12 +28,15 @@ a{color:inherit}
 .ghost i{display:block;width:54px;height:46px;border-radius:14px;background:#7f8cff}
 .ghost b{display:block;width:150px;height:16px;border-radius:8px;background:#aab3ff;margin-bottom:9px}
 .ghost s{display:block;width:330px;height:9px;border-radius:5px;background:#8c95e8}
-.nav{position:absolute;left:806px;top:18px;display:flex;gap:36px}
+.nav{position:absolute;right:156px;top:18px;display:flex;gap:8px}
+.center .nav{right:auto;left:806px;gap:36px}
 .nb{width:60px;height:56px;border-radius:14px;display:grid;place-items:center;color:#d4daff;opacity:.9;position:relative;transition:background .15s,color .15s}
 .nb:hover,.nb.hov{background:rgba(255,255,255,.07);opacity:1}
 .nb[aria-expanded="true"]{background:rgba(255,255,255,.12);color:#fff;opacity:1;box-shadow:0 0 0 1px rgba(150,170,255,.35) inset}
 .nb[aria-expanded="true"]::after{content:'';position:absolute;left:50%;bottom:-2px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:#8ea0ff}
 .right{position:absolute;right:30px;top:12px;height:68px;display:flex;align-items:center;gap:16px}
+#pill{position:absolute;right:376px;top:21px}
+.center #pill{right:156px}
 .av{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#c9cfef 0 22%,transparent 23%),radial-gradient(circle at 50% 100%,#c9cfef 0 42%,transparent 43%),#2b3373;border:2px solid #4b59c9;box-shadow:0 0 0 4px rgba(75,89,201,.18)}
 .globe{width:44px;height:44px;display:grid;place-items:center;color:#d4daff}
 
@@ -50,8 +53,9 @@ a{color:inherit}
 .pill.cd .pic::after{content:'';position:absolute;inset:5px;border-radius:50%;background:#101650}
 .pill.cd .pic svg{position:relative;z-index:1}
 .pill.cd strong{font-variant-numeric:tabular-nums}
-.pop{position:absolute;right:250px;top:100px;width:320px;padding:16px;border-radius:14px;background:linear-gradient(180deg,#151c46,#10153a);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55);z-index:6;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .16s,transform .16s}
+.pop{position:absolute;left:0;top:100px;width:320px;padding:16px;border-radius:14px;background:linear-gradient(180deg,#151c46,#10153a);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55);z-index:6;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .16s,transform .16s}
 .pop.open{opacity:1;transform:none;pointer-events:auto}
+.pop::before{content:'';position:absolute;top:-7px;left:var(--cx,50%);width:13px;height:13px;margin-left:-6.5px;transform:rotate(45deg);background:#151c46;border-left:1px solid rgba(255,255,255,.1);border-top:1px solid rgba(255,255,255,.1)}
 .pop h4{font-size:19px;font-weight:600;display:flex;align-items:center;gap:10px}
 .pop h4 img{width:34px;height:34px;object-fit:contain}
 .pop h4 svg + img{margin-left:-36px}
@@ -60,7 +64,7 @@ a{color:inherit}
 .pop dd{font-weight:500;text-align:right}
 
 /* el chat de la sala, de fondo, para ver cuánto tapa el menú */
-.chat{position:absolute;left:700px;top:148px;width:860px;height:610px;border-radius:22px;border:2px solid rgba(90,120,255,.6);box-shadow:0 0 44px rgba(60,90,255,.35);overflow:hidden;
+.chat{position:absolute;left:530px;top:150px;width:860px;height:610px;border-radius:22px;border:2px solid rgba(90,120,255,.6);box-shadow:0 0 44px rgba(60,90,255,.35);overflow:hidden;
   background:radial-gradient(420px 260px at 78% 30%,rgba(255,170,120,.35),transparent 70%),radial-gradient(520px 320px at 20% 80%,rgba(120,210,255,.28),transparent 70%),linear-gradient(135deg,#4e5bc9,#7d6fd9 55%,#5a8fd8)}
 .chat .msgs{position:absolute;left:18px;top:18px;width:610px;bottom:90px;border-radius:14px;background:rgba(255,255,255,.18)}
 .chat .row{display:flex;gap:12px;align-items:center;padding:12px 16px}
@@ -72,18 +76,17 @@ a{color:inherit}
 .chat .users span{display:flex;gap:8px;align-items:center;margin:11px 2px}
 .chat .users span::before{content:'';width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.55)}
 .chat .users span::after{content:'';height:9px;flex:1;border-radius:5px;background:rgba(20,24,70,.4)}
+.ban{position:absolute;left:530px;top:790px;width:860px;height:112px;border-radius:16px;border:1px solid rgba(90,120,255,.35);background:linear-gradient(90deg,rgba(40,52,150,.45),rgba(30,40,120,.3));display:flex;align-items:center;gap:22px;padding:0 28px}
+.ban i{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.14)}
+.ban span{height:12px;border-radius:6px;background:rgba(255,255,255,.14);width:220px;margin-right:auto}
+.ban b{width:140px;height:38px;border-radius:19px;background:rgba(255,210,63,.35)}
 .chat .input{position:absolute;left:18px;right:230px;bottom:18px;height:56px;border-radius:14px;background:rgba(255,255,255,.22)}
 .chat .users{bottom:150px}
 .cbtn{position:absolute;right:18px;width:196px;height:52px;border-radius:26px;display:grid;place-items:center;font-weight:600;font-size:16px;color:#fff;background:#1b2585;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 .cbtn.b1{bottom:80px}
 .cbtn.b2{bottom:18px}
 .cbtn.new{background:linear-gradient(180deg,#3d5cff,#2338cc);box-shadow:0 0 0 3px #ffd23f,0 0 28px rgba(255,210,63,.5)}
-.note{position:absolute;left:1600px;top:560px;width:280px;padding:14px 16px;border-radius:14px;background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35)}
-.note::before{content:'';position:absolute;left:-60px;top:72px;width:60px;height:2px;background:#ffd23f}
-.note::after{content:'';position:absolute;left:-64px;top:69px;width:8px;height:8px;border-radius:50%;background:#ffd23f}
-.note small{display:block;font-size:12.5px;font-weight:500;color:#ffd23f}
-.note b{display:block;font-size:19px;font-weight:600;margin:4px 0 6px}
-.note p{font-size:14px;line-height:1.5;color:#c3caf5}
+
 
 /* menús desplegables */
 .dd{position:absolute;top:100px;left:0;z-index:5;border-radius:14px;background:linear-gradient(180deg,#151c46,#10153a);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55);padding:8px;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .16s,transform .16s}
@@ -130,22 +133,6 @@ a{color:inherit}
 .empty{padding:12px 10px;color:#9aa3d9;font-size:13.5px;line-height:1.4}
 .empty b{display:block;color:#e9ecff;font-weight:600}
 
-/* explicación */
-.intro{position:absolute;left:96px;top:170px;width:540px}
-.tag{display:inline-block;font-size:14px;font-weight:500;color:#ffd23f;padding:6px 14px;border-radius:999px;background:rgba(255,210,63,.1);border:1px solid rgba(255,210,63,.35)}
-.intro h1{margin:18px 0 14px;font-size:50px;line-height:1.08;font-weight:700;letter-spacing:-.015em}
-.lead{font-size:19px;line-height:1.5;color:#b8c0f5;max-width:36ch}
-.menus{margin-top:34px;display:flex;flex-direction:column;gap:8px}
-.mi{display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:center;padding:10px 12px 10px 10px;border-radius:14px;transition:background .15s}
-.mi:hover,.mi.hov{background:rgba(255,255,255,.05)}
-.mi .ic{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.07);color:#d4daff}
-.mi b{display:block;font-size:19px;font-weight:600}
-.mi p{font-size:14.5px;line-height:1.45;color:#aab2ea}
-.view{position:absolute;left:96px;bottom:84px;display:flex;align-items:center;gap:10px;font-size:15px;color:#9fa9e8}
-.view button{font-weight:500;font-size:14px;padding:8px 15px;border-radius:999px;background:rgba(255,255,255,.07);color:#cfd5ff;border:1px solid rgba(130,155,255,.3)}
-.view button[aria-pressed="true"]{background:#2f47ff;color:#fff;border-color:#6f86ff}
-.live{position:absolute;right:64px;bottom:40px;font-size:13.5px;color:#6f78b8}
-.live a{color:#9fa9e8}
 
 #cur{position:absolute;left:0;top:0;width:28px;height:28px;z-index:9;pointer-events:none;display:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 #cur.click::after{content:'';position:absolute;left:-14px;top:-14px;width:30px;height:30px;border-radius:50%;border:3px solid #ffd23f}
@@ -170,7 +157,9 @@ a{color:inherit}
     <div class="cbtn b1 new">edit your xat</div>
     <div class="cbtn b2">disconnect</div>
   </div>
-  <div class="note" id="note"><small>idea for the chat box</small><b>“edit your xat”</b><p>in place of “Get a Chat Box”, to jump straight to editing your own chat. Anyone without a chat yet would still see “Get a Chat Box”.</p></div>
+
+
+  <div class="ban" aria-hidden="true"><i></i><i></i><i></i><span></span><b></b></div>
 
   <header class="bar">
     <div class="ghost" aria-hidden="true"><i></i><div><b></b><s></s></div></div>
@@ -179,24 +168,13 @@ a{color:inherit}
       <button class="nb" id="nb-store" data-m="store" aria-label="store" aria-haspopup="menu" aria-expanded="false" aria-controls="dd-store"><svg width="32" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 8V7a5 5 0 0 1 10 0v1h2.2l1 13H3.8l1-13H7zm2 0h6V7a3 3 0 0 0-6 0v1z"/></svg></button>
       <button class="nb" id="nb-group" data-m="group" aria-label="group" aria-haspopup="menu" aria-expanded="false" aria-controls="dd-group"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.6 3.2l6.2 6.2-2.8 2.8-1.4-1.4-9.9 9.9a2 2 0 0 1-2.8-2.8l9.9-9.9-1.4-1.4 2.2-3.4z"/></svg></button>
     </nav>
+    <button class="pill" id="pill" aria-haspopup="dialog" aria-expanded="false"></button>
     <div class="right">
-      <button class="pill" id="pill" aria-haspopup="dialog" aria-expanded="false"></button>
       <div class="av" aria-hidden="true"></div>
       <div class="globe" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c2.6 2.6 3.9 5.6 3.9 9.2s-1.3 6.6-3.9 9.2M12 2.8C9.4 5.4 8.1 8.4 8.1 12s1.3 6.6 3.9 9.2"/></svg></div>
     </div>
   </header>
 
-  <section class="intro">
-    <span class="tag">Idea for the group pages</span>
-    <h1>Simple dropdowns, like old xat</h1>
-    <p class="lead">The same options as the mega menu, in a short list under each button. It never goes from side to side, so the chat and its background stay in view.</p>
-    <div class="menus">
-      <button class="mi" data-m="group"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M14.6 3.2l6.2 6.2-2.8 2.8-1.4-1.4-9.9 9.9a2 2 0 0 1-2.8-2.8l9.9-9.9-1.4-1.4 2.2-3.4z"/></svg></span><span><b>group</b><p>events, customize, xatframe, embed, fullscreen, message, support and report</p></span></button>
-      <button class="mi" data-m="explore"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.5 3.4 6L4.6 21l4.5-2.5c.9.2 1.9.3 2.9.3 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg></span><span><b>explore</b><p>search, promoted chats by language, categories, help and trade</p></span></button>
-      <button class="mi" data-m="store"><span class="ic"><svg width="22" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 8V7a5 5 0 0 1 10 0v1h2.2l1 13H3.8l1-13H7zm2 0h6V7a3 3 0 0 0-6 0v1z"/></svg></span><span><b>store</b><p>xats and days, aces, auctions, convert, shortname, buy or promote a chat</p></span></button>
-    </div>
-  </section>
-  <div class="view" id="view"><span>Menu style:</span><button data-v="simple" aria-pressed="true">simple</button><button data-v="full" aria-pressed="false">with descriptions</button></div>
 
   <div class="dd" id="dd-group" role="menu" aria-label="group">
     <div class="hd"><span class="gi" id="gi">L</span><span><b id="gname">lab</b><small>Manage this chat</small></span></div>
@@ -216,7 +194,6 @@ a{color:inherit}
   </div>
   <div class="pop" id="pop" role="dialog" aria-label="Power details"></div>
 
-  <p class="live" id="live"></p>
   <svg id="cur" viewBox="0 0 24 24"><path d="M4 2l15 11-6.6 1.2L16 21l-3 1.4-3.6-6.9L4 20z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
 </div>
 
@@ -265,12 +242,12 @@ $('ex-items').innerHTML = items(MENUS.explore);
 
 // abrir y cerrar, cada menú bajo su botón
 let openM = null;
-function place(m) {
-  const b = $('nb-' + m), d = $('dd-' + m);
-  const cx = b.offsetLeft + b.parentElement.offsetLeft + b.offsetWidth / 2;
+const centerOf = el => { const st = $('stage').getBoundingClientRect(), r = el.getBoundingClientRect(), k = st.width / 1920; return (r.left + r.width / 2 - st.left) / k; };
+function anchor(d, cx) {
   const w = d.offsetWidth, left = Math.max(16, Math.min(1920 - w - 16, cx - w / 2));
   d.style.left = left + 'px'; d.style.setProperty('--cx', (cx - left) + 'px');
 }
+function place(m) { anchor($('dd-' + m), centerOf($('nb-' + m))); }
 function openMenu(m) {
   closeAll();
   if (!m) return;
@@ -284,7 +261,6 @@ function closeAll() {
   $('pop').classList.remove('open'); $('pill').setAttribute('aria-expanded', 'false');
 }
 document.querySelectorAll('.nb').forEach(b => b.onclick = e => { e.stopPropagation(); openMenu(openM === b.dataset.m ? null : b.dataset.m); });
-document.querySelectorAll('.mi').forEach(b => b.onclick = e => { e.stopPropagation(); openMenu(b.dataset.m); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && openM) { const m = openM; closeAll(); $('nb-' + m).focus(); }
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && openM) {
@@ -293,11 +269,9 @@ document.addEventListener('keydown', e => {
     its[(i + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length].focus();
   }
 });
-$('stage').addEventListener('click', e => { if (!e.target.closest('.dd,.pop,.nb,.mi,#pill,#view')) closeAll(); });
-$('view').onclick = e => { const b = e.target.closest('button'); if (!b) return; setView(b.dataset.v); };
+$('stage').addEventListener('click', e => { if (!e.target.closest('.dd,.pop,.nb,#pill')) closeAll(); });
 function setView(v) {
   $('stage').classList.toggle('full', v === 'full');
-  document.querySelectorAll('#view button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v));
   if (openM) place(openM);
 }
 
@@ -361,12 +335,11 @@ $('pill').onclick = e => {
   e.stopPropagation(); const p = S.power; if (!p || $('pill').classList.contains('cd')) return;
   const o = !$('pop').classList.contains('open'); closeAll(); if (!o) return;
   $('pop').innerHTML = `<h4>${icon(p).replace('width="20" height="20"', 'width="28" height="28"')}${esc(p.name)}</h4><dl><dt>ID</dt><dd>${esc(p.id)}</dd><dt>released</dt><dd>${esc(p.released || '—')}</dd><dt>store</dt><dd>${esc(p.store_price || '—')}</dd><dt>fair trade</dt><dd>${+p.fairtrade_max_xats > 0 ? `${nf(p.fairtrade_min_xats)}–${nf(p.fairtrade_max_xats)} xats` : 'not yet'}</dd></dl>`;
-  $('pop').classList.add('open'); $('pill').setAttribute('aria-expanded', 'true');
+  anchor($('pop'), centerOf($('pill'))); $('pop').classList.add('open'); $('pill').setAttribute('aria-expanded', 'true');
 };
 
 // ---------- datos reales ----------
 function loadLive() {
-  $('live').innerHTML = 'Promoted chats come live from xat, and the latest power from <a href="https://xatblog.net" target="_blank" rel="noopener">xatblog</a>.';
   J('https://api.xatblog.net/prices').then(j => {
     const today = Date.now(), dt = s => { const m = /^(\d+)\/(\d+)\/(\d+)/.exec(s || ''); return m ? Date.UTC(+m[3], m[2] - 1, +m[1]) : 0; };
     const list = (j.prices || []).filter(p => p && p.name && p.type !== 'supers' && dt(p.released) && dt(p.released) <= today);
@@ -398,6 +371,7 @@ if (DEMO_MODE) {
   if (Q.has('gif')) { $('cur').style.display = 'block'; document.querySelectorAll('.dd,.pop,.it,.pr,.nb').forEach(e => e.style.transition = 'none'); }
 } else { drawPill(); loadLive(); }
 if (Q.get('v') === 'full') setView('full');
+if (Q.get('pos') === 'center') $('stage').classList.add('center');
 // se abre solo el menú de grupo para que la idea se vea de una
 openMenu(Q.get('open') || 'group');
 </script>
