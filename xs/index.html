@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>xHaz</title>
+<meta name="description" content="xHaz en xat: mi foro, mis herramientas y lo que estoy escuchando.">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* xHaz · xatspace sobrio. Paleta sacada de su perfil: fondo grafito (#2C2C2C), texto #cec6ce y el degradado plateado de su nombre (#60616E → #BEBEBE). */
+:root{
+  --bg:#151517;--card:#1d1d21;--line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.14);
+  --text:#cec6ce;--mute:#8f8a96;--soft:#e6e3ea;
+  --s1:#60616E;--s2:#BEBEBE;--s3:#f1f1f4;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{min-height:100%;display:grid;place-items:center;padding:28px 18px;background:var(--bg);color:var(--text);font:400 15px/1.5 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* luz suave y grano de película, casi invisibles */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 18% 12%,rgba(190,190,190,.075),transparent 70%),radial-gradient(50% 50% at 90% 100%,rgba(96,97,110,.12),transparent 70%)}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.card{position:relative;z-index:1;width:min(720px,100%);padding:34px 36px 26px;border-radius:26px;background:linear-gradient(170deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--card);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);animation:in .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+
+/* quién soy */
+.who{display:flex;align-items:center;gap:14px}
+.av{width:58px;height:58px;border-radius:50%;flex:none;background:#2a2a30 center/cover no-repeat;box-shadow:0 0 0 1px var(--line2),0 0 0 5px rgba(255,255,255,.025)}
+.av.empty{display:grid;place-items:center;font:800 20px/1 "Barlow Condensed",sans-serif;color:var(--s2)}
+.who p{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.who p b{color:var(--text);font-weight:500}
+.who .room{color:var(--mute);text-decoration:none}
+.who .room:hover{color:var(--soft)}
+.name{margin:18px 0 4px;font:800 clamp(84px,18vw,172px)/.82 "Barlow Condensed",sans-serif;letter-spacing:-.01em;background:linear-gradient(180deg,var(--s3) 0%,var(--s2) 38%,var(--s1) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.quote{max-width:40ch;font-style:italic;font-size:17px;line-height:1.45;color:var(--text)}
+.quote span{display:block;margin-top:4px;font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+
+/* a dónde ir */
+.go{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+.go a{position:relative;display:flex;flex-direction:column;gap:2px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:inherit;text-decoration:none;transition:border-color .2s,background .2s}
+.go a b{font:600 27px/1 "Barlow Condensed",sans-serif;color:var(--soft);letter-spacing:.01em}
+.go a span{font-size:13.5px;color:var(--mute)}
+.go a i{position:absolute;top:14px;right:16px;font-style:normal;color:var(--mute);transition:transform .2s,color .2s}
+.go a:hover,.go a:focus-visible{border-color:var(--line2);background:rgba(255,255,255,.045)}
+.go a:hover i,.go a:focus-visible i{color:var(--soft);transform:translate(2px,-2px)}
+a:focus-visible{outline:2px solid var(--s2);outline-offset:3px}
+
+/* lo que suena: un disco chico que gira solo mientras hay música */
+.np{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 14px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.np[hidden]{display:none}
+.disc{grid-row:span 2;width:52px;height:52px;border-radius:50%;position:relative;background:repeating-radial-gradient(circle,#111114 0 1.5px,#1b1b20 1.5px 3px);box-shadow:0 0 0 1px var(--line2)}
+.disc::after{content:'';position:absolute;inset:34%;border-radius:50%;background:#2c2c32 var(--art,none) center/cover;box-shadow:0 0 0 2px #0e0e10}
+.np.on .disc{animation:spin 3.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.np .what{font-size:13px;color:var(--mute)}
+.np .song{min-width:0;font-size:15.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .song a{color:inherit;text-decoration:none}
+.np .song a:hover{text-decoration:underline;text-decoration-color:var(--line2)}
+.np .song small{font-size:14px;color:var(--mute)}
+.np .time{grid-row:span 2;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.np .bar{width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.np .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--s1),var(--s2))}
+.np:not(.on) .time{visibility:hidden}
+.np:not(.on) .what{grid-row:span 2}
+
+@media (max-width:560px){
+  .card{padding:26px 22px 20px}
+  .go{grid-template-columns:1fr}
+  .np .bar{width:70px}
+}
+@media (prefers-reduced-motion:reduce){
+  .card{animation:none}
+  .np.on .disc{animation:none}
+  .go a i{transition:none}
+}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="who">
+    <div class="av empty" id="av" role="img" aria-label="Avatar de xHaz">xH</div>
+    <p><b>ID 1004002</b><br><a class="room" href="https://xat.com/xHaz" target="_blank" rel="noopener">xat.com/xHaz</a></p>
+  </div>
+  <h1 class="name">xHaz</h1>
+  <p class="quote" id="quote">“A dónde ir cuando no sabes hacia dónde ir...”<span>02:22</span></p>
+
+  <nav class="go" aria-label="Mis páginas">
+    <a id="forum" href="https://forum.xat.com/" target="_blank" rel="noopener"><b>Foro</b><span>Mis frames y guías en el foro de xat</span><i aria-hidden="true">↗</i></a>
+    <a href="https://xhaz222.github.io/tools/" target="_blank" rel="noopener"><b>Tools</b><span>Herramientas para xat que hice yo</span><i aria-hidden="true">↗</i></a>
+  </nav>
+
+  <section class="np" id="np" aria-live="polite" hidden>
+    <div class="disc" id="disc" aria-hidden="true"></div>
+    <span class="what" id="what">Escuchando en Spotify</span>
+    <div class="time"><span id="tm">0:00 / 0:00</span><div class="bar"><i id="pg"></i></div></div>
+    <div class="song" id="song"></div>
+  </section>
+</main>
+
+<script>
+// ---------- ajustes ----------
+const XAT_USER = 'xHaz';
+const FORUM_URL = '';     // link de tu página del foro
+const DISCORD_ID = '';    // tu ID de Discord (para mostrar lo que suena en Spotify con Lanyard)
+
+const Q = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+if (FORUM_URL) $('forum').href = FORUM_URL;
+
+// avatar y frase: se leen de tu perfil de xat, así se actualizan solos si los cambias
+fetch('https://xat.com/web_gear/chat/profile2.php?n=' + encodeURIComponent(XAT_USER), { cache: 'no-store' })
+  .then(r => r.json()).then(j => {
+    const m = (j && ((j.Err && j.Err.Media) || j.Media)) || {};
+    const av = String(m.avatar || '').split('#')[0];
+    if (/^https:\/\//.test(av)) {
+      const im = new Image();
+      im.onload = () => { const el = $('av'); el.classList.remove('empty'); el.textContent = ''; el.style.backgroundImage = `url("${av.replace(/"/g, '')}")`; };
+      im.src = av;
+    }
+    if (m.aboutnew) {
+      const d = new DOMParser().parseFromString(String(m.aboutnew).replace(/<br\s*\/?>/gi, '\n'), 'text/html');
+      const lines = (d.body.textContent || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 2);
+      if (lines.length) {
+        const q = lines[0].replace(/^["“”]+|["“”]+$/g, '');
+        $('quote').innerHTML = `“${esc(q)}”${lines[1] ? `<span>${esc(lines[1])}</span>` : ''}`;
+      }
+    }
+  }).catch(() => { });
+
+// ---------- lo que suena en Spotify (Discord + Lanyard) ----------
+const discord = (Q.get('discord') || DISCORD_ID).replace(/\D/g, '');
+let sp = null;
+const mmss = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function paint() {
+  const np = $('np');
+  if (!sp) {
+    np.classList.remove('on');
+    $('what').textContent = 'Ahora no está sonando nada';
+    $('song').textContent = '';
+    $('disc').style.removeProperty('--art');
+    return;
+  }
+  np.classList.add('on');
+  $('what').textContent = 'Escuchando en Spotify';
+  const artist = String(sp.artist || '').split(';').map(s => s.trim()).filter(Boolean).join(', ');
+  const url = /^[A-Za-z0-9]{10,40}$/.test(sp.track_id || '') ? `https://open.spotify.com/track/${sp.track_id}` : '';
+  const txt = `${esc(sp.song)}${artist ? ` <small>· ${esc(artist)}</small>` : ''}`;
+  $('song').innerHTML = url ? `<a href="${url}" target="_blank" rel="noopener">${txt}</a>` : txt;
+  $('song').title = `${sp.song || ''}${artist ? ' — ' + artist : ''}`;
+  if (/^https:\/\//.test(sp.album_art_url || '')) $('disc').style.setProperty('--art', `url("${sp.album_art_url.replace(/"/g, '')}")`);
+  tick();
+}
+function tick() {
+  if (!sp || !sp.timestamps) return;
+  const { start, end } = sp.timestamps, dur = end - start, el = Math.min(dur, Date.now() - start);
+  if (!(dur > 0)) { $('tm').textContent = ''; return; }
+  $('tm').textContent = `${mmss(el)} / ${mmss(dur)}`;
+  $('pg').style.width = (el / dur * 100).toFixed(1) + '%';
+}
+async function poll() {
+  if (document.visibilityState !== 'visible') return;
+  try {
+    const j = await fetch(`https://api.lanyard.rest/v1/users/${discord}`, { cache: 'no-store' }).then(r => r.json());
+    if (!j || !j.success) return;
+    $('np').hidden = false;
+    sp = j.data && j.data.listening_to_spotify && j.data.spotify ? j.data.spotify : null;
+    paint();
+  } catch (e) { }
+}
+if (discord) {
+  poll();
+  setInterval(poll, 15000);
+  setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', poll);
+}
+</script>
+</body>
+</html>
