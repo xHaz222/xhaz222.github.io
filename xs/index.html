@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tone="noche">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,147 +7,244 @@
 <meta name="description" content="xHaz en xat: mi foro, mis herramientas y lo que estoy escuchando.">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@200;300;400;600&display=swap" rel="stylesheet">
 <style>
-/* xHaz · xatspace sobrio. Paleta sacada de su perfil: fondo grafito (#2C2C2C), texto #cec6ce y el degradado plateado de su nombre (#60616E → #BEBEBE). */
+/* xHaz · xatspace de noche: cielo, luna, montañas con niebla y letras finas y espaciadas */
 :root{
-  --bg:#151517;--card:#1d1d21;--line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.14);
-  --text:#cec6ce;--mute:#8f8a96;--soft:#e6e3ea;
-  --s1:#60616E;--s2:#BEBEBE;--s3:#f1f1f4;
+  --sky1:#03050b;--sky2:#0a0f22;--sky3:#161a3a;
+  --h1:#7a5cff;--h2:#ff7a59;--glow:150,160,255;
+  --ink:#eef1fb;--mute:#9aa1c2;--line:rgba(255,255,255,.16);
+  --m1:#141936;--m2:#0c1027;--m3:#05070f;
+  --f:"Josefin Sans",system-ui,sans-serif;
 }
+:root[data-tone="plata"]{--sky1:#050506;--sky2:#0e0f13;--sky3:#1d1f26;--h1:#8b90a3;--h2:#c9ccd6;--glow:205,208,220;--mute:#a3a6b3;--m1:#1c1e24;--m2:#121318;--m3:#07070a}
+:root[data-tone="vino"]{--sky1:#070308;--sky2:#140814;--sky3:#2a0f24;--h1:#c2367a;--h2:#ff6f61;--glow:255,140,170;--mute:#c2a0b0;--m1:#22101f;--m2:#160914;--m3:#090409}
+:root[data-tone="ambar"]{--sky1:#060403;--sky2:#140d07;--sky3:#2b1a0d;--h1:#ff8a3d;--h2:#ffd27a;--glow:255,196,120;--mute:#c9b296;--m1:#21170e;--m2:#160f08;--m3:#090604}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{min-height:100%;display:grid;place-items:center;padding:28px 18px;background:var(--bg);color:var(--text);font:400 15px/1.5 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-/* luz suave y grano de película, casi invisibles */
-body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 18% 12%,rgba(190,190,190,.075),transparent 70%),radial-gradient(50% 50% at 90% 100%,rgba(96,97,110,.12),transparent 70%)}
-body::after{content:'';position:fixed;inset:0;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{position:relative;min-height:100%;overflow:hidden;background:var(--sky1);color:var(--ink);font:400 15px/1.5 var(--f);-webkit-font-smoothing:antialiased}
 
-.card{position:relative;z-index:1;width:min(720px,100%);padding:34px 36px 26px;border-radius:26px;background:linear-gradient(170deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--card);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);animation:in .9s cubic-bezier(.2,.7,.2,1) both}
-@keyframes in{from{opacity:0;transform:translateY(10px)}}
+/* ---------- escena ---------- */
+.sky{position:fixed;inset:0;background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 45%,var(--sky3) 72%,var(--sky2) 100%);transition:background .8s}
+.scene{position:fixed;inset:0;width:100%;height:100%}
+.scene .stars circle{fill:#fff}
+.scene .tw{animation:tw 5s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.fog{animation:fog 80s linear infinite alternate}
+.fog2{animation:fog 120s linear infinite alternate-reverse}
+@keyframes fog{to{transform:translateX(-180px)}}
+.beacon{animation:beacon 3.2s ease-in-out infinite}
+@keyframes beacon{0%,100%{opacity:.15}45%{opacity:.95}}
+.scene stop,.scene path,.scene ellipse{transition:fill .8s,stop-color .8s}
 
-/* quién soy */
-.who{display:flex;align-items:center;gap:14px}
-.av{width:58px;height:58px;border-radius:50%;flex:none;background:#2a2a30 center/cover no-repeat;box-shadow:0 0 0 1px var(--line2),0 0 0 5px rgba(255,255,255,.025)}
-.av.empty{display:grid;place-items:center;font:800 20px/1 "Barlow Condensed",sans-serif;color:var(--s2)}
-.who p{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
-.who p b{color:var(--text);font-weight:500}
-.who .room{color:var(--mute);text-decoration:none}
-.who .room:hover{color:var(--soft)}
-.name{margin:18px 0 4px;font:800 clamp(84px,18vw,172px)/.82 "Barlow Condensed",sans-serif;letter-spacing:-.01em;background:linear-gradient(180deg,var(--s3) 0%,var(--s2) 38%,var(--s1) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
-.quote{max-width:40ch;font-style:italic;font-size:17px;line-height:1.45;color:var(--text)}
-.quote span{display:block;margin-top:4px;font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+/* la luna: lleva al perfil de Sole */
+.moon{position:fixed;left:71%;top:17%;width:74px;height:74px;margin:-37px 0 0 -37px;display:grid;place-items:center;border-radius:50%;z-index:3;color:#f4f1e6;
+  background:radial-gradient(circle,rgba(var(--glow),.22),transparent 64%);transition:transform .4s,filter .4s}
+.moon svg{filter:drop-shadow(0 0 6px rgba(255,250,230,.55));transition:transform .5s}
+.moon:hover,.moon:focus-visible{filter:drop-shadow(0 0 18px rgba(255,248,225,.55))}
+.moon:hover svg,.moon:focus-visible svg{transform:rotate(-16deg) scale(1.12)}
+.moon:focus-visible{outline:1px solid rgba(255,255,255,.5);outline-offset:4px}
 
-/* a dónde ir */
-.go{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
-.go a{position:relative;display:flex;flex-direction:column;gap:2px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:inherit;text-decoration:none;transition:border-color .2s,background .2s}
-.go a b{font:600 27px/1 "Barlow Condensed",sans-serif;color:var(--soft);letter-spacing:.01em}
-.go a span{font-size:13.5px;color:var(--mute)}
-.go a i{position:absolute;top:14px;right:16px;font-style:normal;color:var(--mute);transition:transform .2s,color .2s}
-.go a:hover,.go a:focus-visible{border-color:var(--line2);background:rgba(255,255,255,.045)}
-.go a:hover i,.go a:focus-visible i{color:var(--soft);transform:translate(2px,-2px)}
-a:focus-visible{outline:2px solid var(--s2);outline-offset:3px}
+/* ---------- contenido ---------- */
+.mid{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px 22vh;text-align:center}
+.av{position:relative;display:block;width:56px;height:56px;border-radius:50%;background:#1a1f3a center/cover no-repeat;box-shadow:0 0 0 1px var(--line),0 0 0 6px rgba(255,255,255,.03),0 0 40px rgba(var(--glow),.18);text-decoration:none}
+.av.empty::before{content:'xH';position:absolute;inset:0;display:grid;place-items:center;font-weight:300;letter-spacing:.1em;color:var(--mute)}
+.dot{position:absolute;right:-1px;bottom:1px;width:14px;height:14px;border-radius:50%;border:3px solid var(--sky2);background:#6b7089}
+.dot[data-s="online"]{background:#46d38a;box-shadow:0 0 10px rgba(70,211,138,.7)}
+.name{margin:26px 0 10px;font-weight:300;font-size:clamp(52px,8.6vw,104px);line-height:1;letter-spacing:.42em;padding-left:.42em;color:var(--ink);text-shadow:0 0 34px rgba(var(--glow),.35);white-space:nowrap}
+.sub{display:flex;gap:22px;align-items:center;font-size:12.5px;letter-spacing:.32em;text-transform:lowercase;color:var(--mute)}
+.sub .st{display:flex;align-items:center;gap:8px}
+.sub .st i{width:6px;height:6px;border-radius:50%;background:#6b7089}
+.sub .st[data-s="online"] i{background:#46d38a;box-shadow:0 0 8px rgba(70,211,138,.8)}
+.go{display:flex;gap:16px;margin-top:38px}
+.go a{position:relative;padding:12px 26px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;letter-spacing:.36em;text-transform:lowercase;padding-left:calc(26px + .36em);background:rgba(255,255,255,.025);backdrop-filter:blur(3px);transition:border-color .3s,background .3s,box-shadow .3s}
+.go a:hover,.go a:focus-visible{border-color:rgba(var(--glow),.6);background:rgba(var(--glow),.08);box-shadow:0 0 26px rgba(var(--glow),.25)}
+.go a:focus-visible{outline:none}
 
-/* lo que suena: un disco chico que gira solo mientras hay música */
-.np{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 14px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+/* lo que suena */
+.np{position:fixed;left:50%;bottom:6.5vh;transform:translateX(-50%);z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;width:min(440px,calc(100vw - 40px))}
 .np[hidden]{display:none}
-.disc{grid-row:span 2;width:52px;height:52px;border-radius:50%;position:relative;background:repeating-radial-gradient(circle,#111114 0 1.5px,#1b1b20 1.5px 3px);box-shadow:0 0 0 1px var(--line2)}
-.disc::after{content:'';position:absolute;inset:34%;border-radius:50%;background:#2c2c32 var(--art,none) center/cover;box-shadow:0 0 0 2px #0e0e10}
-.np.on .disc{animation:spin 3.2s linear infinite}
+.disc{grid-row:span 3;width:40px;height:40px;border-radius:50%;position:relative;background:repeating-radial-gradient(circle,#0b0c12 0 1.4px,#171926 1.4px 2.8px);box-shadow:0 0 0 1px var(--line)}
+.disc::after{content:'';position:absolute;inset:33%;border-radius:50%;background:#2a2d40 var(--art,none) center/cover;box-shadow:0 0 0 2px #07080c}
+.np.on .disc{animation:spin 3.4s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.np .what{font-size:13px;color:var(--mute)}
-.np .song{min-width:0;font-size:15.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .what{font-size:11px;letter-spacing:.32em;text-transform:lowercase;color:var(--mute)}
+.np .song{min-width:0;font-size:14px;letter-spacing:.04em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np .song a{color:inherit;text-decoration:none}
-.np .song a:hover{text-decoration:underline;text-decoration-color:var(--line2)}
-.np .song small{font-size:14px;color:var(--mute)}
-.np .time{grid-row:span 2;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
-.np .bar{width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
-.np .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--s1),var(--s2))}
-.np:not(.on) .time{visibility:hidden}
-.np:not(.on) .what{grid-row:span 2}
+.np .song small{font-size:13px;color:var(--mute)}
+.np .bar{height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}
+.np .bar i{display:block;height:100%;width:0;background:rgba(var(--glow),.9)}
+.np:not(.on) .bar{visibility:hidden}
 
-@media (max-width:560px){
-  .card{padding:26px 22px 20px}
-  .go{grid-template-columns:1fr}
-  .np .bar{width:70px}
+/* tonos */
+.tones{position:fixed;top:22px;right:24px;z-index:4;display:flex;gap:9px}
+.tones button{width:12px;height:12px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--c);opacity:.75;box-shadow:0 0 0 1px rgba(255,255,255,.2);transition:transform .2s,opacity .2s,box-shadow .2s}
+.tones button:hover{transform:scale(1.25);opacity:1}
+.tones button[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 2px var(--sky1),0 0 0 3.5px var(--c)}
+.tones button:focus-visible{outline:1px solid #fff;outline-offset:4px}
+
+/* cursor: luz suave que sigue al mouse, anillo que late sobre los links y onda al hacer clic */
+#ring,#aura{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .35s}
+#aura{width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(var(--glow),.10),transparent 62%);z-index:1}
+#ring{width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:1px solid rgba(var(--glow),.8);box-shadow:0 0 14px rgba(var(--glow),.35);z-index:50}
+#ring i{position:absolute;inset:-1px;border-radius:50%;border:1px solid rgba(var(--glow),.6);opacity:0}
+body.cur #ring,body.cur #aura{opacity:1}
+#ring.hot{width:46px;height:46px;margin:-23px 0 0 -23px;background:rgba(var(--glow),.07);transition:width .25s,height .25s,margin .25s,opacity .35s}
+#ring.hot i{animation:pulse 1.3s ease-out infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(1.9);opacity:0}}
+.wave{position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:1px solid rgba(var(--glow),.85);pointer-events:none;z-index:50;animation:wave .8s ease-out forwards}
+@keyframes wave{to{transform:scale(8);opacity:0}}
+
+@media (max-width:600px){
+  .name{letter-spacing:.3em;padding-left:.3em}
+  .sub{flex-direction:column;gap:8px}
+  .moon{left:76%;top:12%}
+  .go a{padding:11px 20px 9px calc(20px + .36em)}
 }
 @media (prefers-reduced-motion:reduce){
-  .card{animation:none}
-  .np.on .disc{animation:none}
-  .go a i{transition:none}
+  .scene .tw,.fog,.fog2,.beacon,.np.on .disc{animation:none}
 }
 </style>
 </head>
 <body>
-<main class="card">
-  <div class="who">
-    <div class="av empty" id="av" role="img" aria-label="Avatar de xHaz">xH</div>
-    <p><b>ID 1004002</b><br><a class="room" href="https://xat.com/xHaz" target="_blank" rel="noopener">xat.com/xHaz</a></p>
-  </div>
+<div class="sky" aria-hidden="true"></div>
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="hz" cx="50%" cy="100%" r="70%">
+      <stop offset="0" style="stop-color:var(--h2);stop-opacity:.75"/>
+      <stop offset=".32" style="stop-color:var(--h1);stop-opacity:.5"/>
+      <stop offset="1" style="stop-color:var(--h1);stop-opacity:0"/>
+    </radialGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--m2)"/>
+      <stop offset="1" style="stop-color:var(--sky1)"/>
+    </linearGradient>
+    <linearGradient id="fogg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#cfd6ff" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <g class="stars"><circle cx="1533" cy="29" r="0.9" opacity="0.37" class="tw" style="animation-delay:-0.7s"/><circle cx="1042" cy="180" r="0.7" opacity="0.43" style="animation-delay:-0.3s"/><circle cx="1562" cy="71" r="1.3" opacity="0.85" style="animation-delay:-4.2s"/><circle cx="78" cy="362" r="0.8" opacity="0.52" style="animation-delay:-1.1s"/><circle cx="179" cy="245" r="1.1" opacity="0.29" style="animation-delay:-2.0s"/><circle cx="536" cy="63" r="1.6" opacity="0.82" style="animation-delay:-5.7s"/><circle cx="824" cy="82" r="1.3" opacity="0.37" style="animation-delay:-0.3s"/><circle cx="851" cy="17" r="1.1" opacity="0.43" style="animation-delay:-5.3s"/><circle cx="636" cy="243" r="1.1" opacity="0.49" style="animation-delay:-3.5s"/><circle cx="476" cy="234" r="0.9" opacity="0.74" class="tw" style="animation-delay:-5.4s"/><circle cx="684" cy="32" r="0.6" opacity="0.53" style="animation-delay:-2.4s"/><circle cx="1487" cy="364" r="0.9" opacity="0.25" style="animation-delay:-2.8s"/><circle cx="310" cy="10" r="0.7" opacity="0.46" style="animation-delay:-2.1s"/><circle cx="306" cy="14" r="1.6" opacity="0.76" style="animation-delay:-4.4s"/><circle cx="1049" cy="27" r="0.6" opacity="0.79" style="animation-delay:-5.5s"/><circle cx="737" cy="320" r="1.1" opacity="0.34" style="animation-delay:-1.7s"/><circle cx="1094" cy="317" r="0.6" opacity="0.67" style="animation-delay:-2.1s"/><circle cx="1255" cy="342" r="0.6" opacity="0.26" style="animation-delay:-3.0s"/><circle cx="1015" cy="88" r="1.3" opacity="0.64" class="tw" style="animation-delay:-4.2s"/><circle cx="284" cy="20" r="1.3" opacity="0.33" style="animation-delay:-1.3s"/><circle cx="408" cy="227" r="0.8" opacity="0.74" style="animation-delay:-3.5s"/><circle cx="990" cy="96" r="1.1" opacity="0.79" style="animation-delay:-0.2s"/><circle cx="604" cy="177" r="0.7" opacity="0.74" style="animation-delay:-3.8s"/><circle cx="79" cy="240" r="0.8" opacity="0.41" style="animation-delay:-1.4s"/><circle cx="426" cy="29" r="0.7" opacity="0.37" style="animation-delay:-5.8s"/><circle cx="510" cy="8" r="0.8" opacity="0.28" style="animation-delay:-2.9s"/><circle cx="48" cy="151" r="1.3" opacity="0.78" style="animation-delay:-2.7s"/><circle cx="1058" cy="156" r="0.8" opacity="0.47" class="tw" style="animation-delay:-5.2s"/><circle cx="1308" cy="3" r="1.3" opacity="0.32" style="animation-delay:-5.1s"/><circle cx="1527" cy="268" r="0.8" opacity="0.8" style="animation-delay:-3.1s"/><circle cx="301" cy="71" r="1.6" opacity="0.77" style="animation-delay:-3.0s"/><circle cx="800" cy="53" r="0.9" opacity="0.51" style="animation-delay:-5.2s"/><circle cx="1219" cy="168" r="0.7" opacity="0.71" style="animation-delay:-0.5s"/><circle cx="1474" cy="73" r="1.1" opacity="0.88" style="animation-delay:-0.9s"/><circle cx="892" cy="358" r="1.1" opacity="0.46" style="animation-delay:-4.6s"/><circle cx="181" cy="109" r="1.3" opacity="0.79" style="animation-delay:-0.6s"/><circle cx="107" cy="68" r="0.8" opacity="0.84" class="tw" style="animation-delay:-2.5s"/><circle cx="996" cy="235" r="1.3" opacity="0.86" style="animation-delay:-4.4s"/><circle cx="1442" cy="347" r="0.8" opacity="0.69" style="animation-delay:-0.0s"/><circle cx="388" cy="37" r="0.6" opacity="0.86" style="animation-delay:-0.7s"/><circle cx="1451" cy="437" r="0.7" opacity="0.56" style="animation-delay:-2.5s"/><circle cx="566" cy="250" r="1.1" opacity="0.4" style="animation-delay:-3.7s"/><circle cx="1459" cy="330" r="0.8" opacity="0.58" style="animation-delay:-1.3s"/><circle cx="205" cy="74" r="0.7" opacity="0.54" style="animation-delay:-1.5s"/><circle cx="390" cy="61" r="0.8" opacity="0.77" style="animation-delay:-3.0s"/><circle cx="111" cy="114" r="1.3" opacity="0.63" class="tw" style="animation-delay:-2.8s"/><circle cx="1009" cy="22" r="1.6" opacity="0.8" style="animation-delay:-2.6s"/><circle cx="334" cy="369" r="0.6" opacity="0.35" style="animation-delay:-2.7s"/><circle cx="1245" cy="80" r="1.3" opacity="0.42" style="animation-delay:-0.8s"/><circle cx="1219" cy="78" r="1.1" opacity="0.41" style="animation-delay:-4.1s"/><circle cx="1492" cy="115" r="1.1" opacity="0.72" style="animation-delay:-4.7s"/><circle cx="1068" cy="220" r="0.9" opacity="0.42" style="animation-delay:-5.2s"/><circle cx="1252" cy="88" r="1.3" opacity="0.44" style="animation-delay:-0.3s"/><circle cx="1484" cy="173" r="0.9" opacity="0.77" style="animation-delay:-2.2s"/><circle cx="1567" cy="162" r="0.9" opacity="0.49" class="tw" style="animation-delay:-5.8s"/><circle cx="221" cy="209" r="1.3" opacity="0.76" style="animation-delay:-0.8s"/><circle cx="1089" cy="201" r="0.7" opacity="0.32" style="animation-delay:-3.0s"/><circle cx="1186" cy="3" r="1.6" opacity="0.47" style="animation-delay:-2.9s"/><circle cx="262" cy="271" r="0.8" opacity="0.49" style="animation-delay:-2.9s"/><circle cx="281" cy="32" r="0.8" opacity="0.7" style="animation-delay:-3.2s"/><circle cx="521" cy="246" r="1.6" opacity="0.37" style="animation-delay:-5.2s"/><circle cx="81" cy="27" r="1.6" opacity="0.59" style="animation-delay:-5.8s"/><circle cx="660" cy="518" r="1.6" opacity="0.73" style="animation-delay:-1.4s"/><circle cx="1285" cy="86" r="0.8" opacity="0.65" class="tw" style="animation-delay:-1.6s"/><circle cx="1160" cy="112" r="0.6" opacity="0.84" style="animation-delay:-4.1s"/><circle cx="861" cy="86" r="0.6" opacity="0.54" style="animation-delay:-2.3s"/><circle cx="118" cy="314" r="0.9" opacity="0.39" style="animation-delay:-0.7s"/><circle cx="899" cy="484" r="1.3" opacity="0.32" style="animation-delay:-2.8s"/><circle cx="323" cy="106" r="0.7" opacity="0.36" style="animation-delay:-0.1s"/><circle cx="181" cy="123" r="1.6" opacity="0.57" style="animation-delay:-1.7s"/><circle cx="973" cy="105" r="0.8" opacity="0.3" style="animation-delay:-2.8s"/><circle cx="355" cy="64" r="0.6" opacity="0.78" style="animation-delay:-4.6s"/><circle cx="1207" cy="192" r="1.6" opacity="0.83" class="tw" style="animation-delay:-4.9s"/><circle cx="841" cy="327" r="0.6" opacity="0.39" style="animation-delay:-4.4s"/><circle cx="71" cy="11" r="1.1" opacity="0.48" style="animation-delay:-0.7s"/><circle cx="365" cy="122" r="0.7" opacity="0.42" style="animation-delay:-5.5s"/><circle cx="1250" cy="274" r="0.6" opacity="0.75" style="animation-delay:-2.1s"/><circle cx="411" cy="37" r="0.7" opacity="0.84" style="animation-delay:-4.1s"/><circle cx="557" cy="417" r="1.3" opacity="0.45" style="animation-delay:-2.4s"/><circle cx="1456" cy="54" r="0.7" opacity="0.46" style="animation-delay:-0.8s"/><circle cx="111" cy="357" r="1.1" opacity="0.57" style="animation-delay:-3.5s"/><circle cx="179" cy="199" r="0.6" opacity="0.73" class="tw" style="animation-delay:-0.1s"/><circle cx="1015" cy="289" r="0.9" opacity="0.59" style="animation-delay:-0.8s"/><circle cx="822" cy="75" r="0.6" opacity="0.46" style="animation-delay:-0.5s"/><circle cx="1210" cy="216" r="1.1" opacity="0.58" style="animation-delay:-1.4s"/><circle cx="203" cy="264" r="1.3" opacity="0.28" style="animation-delay:-0.4s"/><circle cx="1086" cy="16" r="1.1" opacity="0.5" style="animation-delay:-0.6s"/><circle cx="673" cy="193" r="0.6" opacity="0.87" style="animation-delay:-3.6s"/><circle cx="571" cy="88" r="0.7" opacity="0.31" style="animation-delay:-1.8s"/><circle cx="957" cy="433" r="0.8" opacity="0.78" style="animation-delay:-5.0s"/></g>
+  <ellipse cx="800" cy="600" rx="1150" ry="250" fill="url(#hz)"/>
+  <path d="M-40 900 L-40 465 L0 445 L40 479 L80 437 L120 476 L160 451 L200 442 L240 460 L280 456 L320 450 L360 488 L400 448 L440 461 L480 444 L520 458 L560 468 L600 480 L640 497 L680 502 L720 470 L760 456 L800 497 L840 496 L880 504 L920 492 L960 505 L1000 514 L1040 501 L1080 489 L1120 494 L1160 514 L1200 506 L1240 502 L1280 517 L1320 503 L1360 539 L1400 538 L1440 549 L1480 532 L1520 529 L1560 524 L1600 570 L1640 544 L1680 900 Z" style="fill:var(--m1)"/>
+  <circle class="beacon" cx="1180" cy="503" r="2.6" fill="#ff4d5e"/>
+  <g class="fog2"><rect x="-200" y="560" width="2100" height="120" fill="url(#fogg)" filter="url(#blur)"/></g>
+  <path d="M-40 900 L-40 596 L-8 585 L24 581 L56 591 L88 578 L120 602 L152 579 L184 594 L216 590 L248 582 L280 583 L312 613 L344 597 L376 602 L408 611 L440 606 L472 615 L504 604 L536 632 L568 628 L600 631 L632 642 L664 622 L696 623 L728 623 L760 634 L792 652 L824 636 L856 635 L888 646 L920 660 L952 656 L984 651 L1016 663 L1048 659 L1080 654 L1112 669 L1144 643 L1176 647 L1208 639 L1240 666 L1272 668 L1304 649 L1336 655 L1368 672 L1400 643 L1432 639 L1464 641 L1496 648 L1528 641 L1560 654 L1592 653 L1624 630 L1656 651 L1680 900 Z" style="fill:var(--m2)"/>
+  <g class="fog"><rect x="-200" y="640" width="2100" height="110" fill="url(#fogg)" filter="url(#blur)"/></g>
+  <path d="M-40 900 L-40 729 L-12 734 L16 735 L44 731 L72 729 L100 728 L128 736 L156 740 L184 735 L212 738 L240 734 L268 736 L296 732 L324 737 L352 741 L380 732 L408 734 L436 739 L464 741 L492 739 L520 736 L548 729 L576 728 L604 737 L632 732 L660 735 L688 725 L716 726 L744 724 L772 731 L800 726 L828 726 L856 724 L884 716 L912 722 L940 719 L968 723 L996 719 L1024 711 L1052 715 L1080 712 L1108 717 L1136 714 L1164 713 L1192 711 L1220 709 L1248 714 L1276 705 L1304 711 L1332 709 L1360 711 L1388 716 L1416 715 L1444 712 L1472 707 L1500 712 L1528 713 L1556 710 L1584 712 L1612 710 L1640 714 L1668 721 L1680 900 Z" style="fill:var(--m3)"/>
+  <path d="M-41 749 L-20 681 L1 749 Z M-19 749 L-5 708 L9 749 Z M3 749 L14 712 L26 749 Z M16 750 L36 691 L56 750 Z M35 750 L45 718 L55 750 Z M43 750 L62 692 L81 750 Z M60 750 L79 695 L97 750 Z M84 750 L97 712 L110 750 Z M102 750 L116 708 L130 750 Z M115 750 L132 705 L149 750 Z M140 750 L148 723 L157 750 Z M144 750 L165 690 L186 750 Z M165 749 L181 696 L196 749 Z M183 749 L196 712 L210 749 Z M202 749 L216 702 L230 749 Z M216 748 L229 708 L243 748 Z M226 748 L244 698 L262 748 Z M243 748 L256 702 L269 748 Z M259 747 L270 715 L282 747 Z M272 747 L283 708 L295 747 Z M289 746 L298 717 L307 746 Z M296 746 L319 683 L341 746 Z M324 745 L335 714 L347 745 Z M335 745 L346 713 L357 745 Z M353 744 L365 711 L376 744 Z M369 744 L384 692 L398 744 Z M378 743 L397 689 L416 743 Z M392 743 L407 702 L421 743 Z M404 742 L426 682 L449 742 Z M421 742 L445 675 L469 742 Z M438 741 L460 680 L481 741 Z M457 741 L471 695 L485 741 Z M471 740 L491 688 L510 740 Z M493 740 L507 698 L521 740 Z M503 740 L522 678 L541 740 Z M522 739 L536 693 L550 739 Z M533 739 L550 693 L567 739 Z M549 739 L566 688 L583 739 Z M568 739 L577 705 L587 739 Z M579 738 L592 694 L605 738 Z M583 738 L601 690 L619 738 Z M586 738 L610 670 L635 738 Z M613 738 L629 685 L645 738 Z M626 738 L639 692 L652 738 Z M638 738 L658 683 L678 738 Z M657 738 L676 684 L696 738 Z M682 738 L694 704 L706 738 Z M692 738 L710 686 L728 738 Z M705 738 L723 682 L741 738 Z M727 739 L745 690 L762 739 Z M747 739 L761 702 L775 739 Z M764 739 L779 695 L794 739 Z M788 740 L800 708 L811 740 Z M799 740 L814 693 L828 740 Z M807 740 L825 690 L843 740 Z M818 741 L841 671 L863 741 Z M845 741 L862 685 L879 741 Z M861 742 L874 704 L886 742 Z M863 742 L883 689 L903 742 Z M878 743 L898 688 L918 743 Z M895 743 L912 699 L929 743 Z M917 744 L931 695 L945 744 Z M931 744 L950 678 L970 744 Z M952 745 L967 695 L982 745 Z M965 745 L981 691 L998 745 Z M976 746 L993 691 L1010 746 Z M994 746 L1007 705 L1019 746 Z M1007 746 L1016 717 L1025 746 Z M1019 747 L1031 707 L1043 747 Z M1029 747 L1051 688 L1073 747 Z M1043 741 L1073 659 L1103 741 Z M1073 737 L1089 689 L1105 737 Z M1094 733 L1107 694 L1121 733 Z M1098 730 L1117 676 L1136 730 Z M1107 728 L1127 660 L1147 728 Z M1115 725 L1141 631 L1168 725 Z M1127 722 L1152 636 L1177 722 Z M1154 719 L1168 677 L1181 719 Z M1166 716 L1188 645 L1211 716 Z M1185 714 L1207 648 L1229 714 Z M1184 713 L1216 626 L1247 713 Z M1201 711 L1230 633 L1258 711 Z M1227 711 L1242 660 L1256 711 Z M1231 710 L1252 649 L1273 710 Z M1249 710 L1262 663 L1275 710 Z M1259 710 L1277 660 L1294 710 Z M1262 710 L1286 636 L1311 710 Z M1280 711 L1308 628 L1336 711 Z M1297 713 L1329 626 L1360 713 Z M1318 715 L1345 638 L1372 715 Z M1343 719 L1366 646 L1389 719 Z M1357 721 L1378 661 L1399 721 Z M1376 724 L1392 672 L1408 724 Z M1395 728 L1410 675 L1426 728 Z M1399 732 L1428 647 L1458 732 Z M1415 734 L1438 665 L1462 734 Z M1420 737 L1448 647 L1477 737 Z M1443 739 L1459 684 L1475 739 Z M1451 744 L1476 659 L1501 744 Z M1467 745 L1489 682 L1510 745 Z M1487 744 L1500 701 L1514 744 Z M1498 744 L1511 706 L1524 744 Z M1513 743 L1528 692 L1542 743 Z M1530 743 L1545 690 L1560 743 Z M1550 742 L1561 708 L1572 742 Z M1569 742 L1581 699 L1594 742 Z M1581 741 L1594 707 L1606 741 Z M1605 741 L1613 714 L1621 741 Z M1602 740 L1624 677 L1647 740 Z" style="fill:var(--m3)"/>
+  <rect x="-40" y="772" width="1680" height="140" fill="url(#lake)"/>
+  <g opacity=".18" transform="translate(0 1546) scale(1 -1)"><path d="M-40 900 L-40 596 L-8 585 L24 581 L56 591 L88 578 L120 602 L152 579 L184 594 L216 590 L248 582 L280 583 L312 613 L344 597 L376 602 L408 611 L440 606 L472 615 L504 604 L536 632 L568 628 L600 631 L632 642 L664 622 L696 623 L728 623 L760 634 L792 652 L824 636 L856 635 L888 646 L920 660 L952 656 L984 651 L1016 663 L1048 659 L1080 654 L1112 669 L1144 643 L1176 647 L1208 639 L1240 666 L1272 668 L1304 649 L1336 655 L1368 672 L1400 643 L1432 639 L1464 641 L1496 648 L1528 641 L1560 654 L1592 653 L1624 630 L1656 651 L1680 900 Z" style="fill:var(--m1)"/></g>
+  <g opacity=".5" transform="translate(0 1546) scale(1 -1)"><path d="M-41 749 L-20 681 L1 749 Z M-19 749 L-5 708 L9 749 Z M3 749 L14 712 L26 749 Z M16 750 L36 691 L56 750 Z M35 750 L45 718 L55 750 Z M43 750 L62 692 L81 750 Z M60 750 L79 695 L97 750 Z M84 750 L97 712 L110 750 Z M102 750 L116 708 L130 750 Z M115 750 L132 705 L149 750 Z M140 750 L148 723 L157 750 Z M144 750 L165 690 L186 750 Z M165 749 L181 696 L196 749 Z M183 749 L196 712 L210 749 Z M202 749 L216 702 L230 749 Z M216 748 L229 708 L243 748 Z M226 748 L244 698 L262 748 Z M243 748 L256 702 L269 748 Z M259 747 L270 715 L282 747 Z M272 747 L283 708 L295 747 Z M289 746 L298 717 L307 746 Z M296 746 L319 683 L341 746 Z M324 745 L335 714 L347 745 Z M335 745 L346 713 L357 745 Z M353 744 L365 711 L376 744 Z M369 744 L384 692 L398 744 Z M378 743 L397 689 L416 743 Z M392 743 L407 702 L421 743 Z M404 742 L426 682 L449 742 Z M421 742 L445 675 L469 742 Z M438 741 L460 680 L481 741 Z M457 741 L471 695 L485 741 Z M471 740 L491 688 L510 740 Z M493 740 L507 698 L521 740 Z M503 740 L522 678 L541 740 Z M522 739 L536 693 L550 739 Z M533 739 L550 693 L567 739 Z M549 739 L566 688 L583 739 Z M568 739 L577 705 L587 739 Z M579 738 L592 694 L605 738 Z M583 738 L601 690 L619 738 Z M586 738 L610 670 L635 738 Z M613 738 L629 685 L645 738 Z M626 738 L639 692 L652 738 Z M638 738 L658 683 L678 738 Z M657 738 L676 684 L696 738 Z M682 738 L694 704 L706 738 Z M692 738 L710 686 L728 738 Z M705 738 L723 682 L741 738 Z M727 739 L745 690 L762 739 Z M747 739 L761 702 L775 739 Z M764 739 L779 695 L794 739 Z M788 740 L800 708 L811 740 Z M799 740 L814 693 L828 740 Z M807 740 L825 690 L843 740 Z M818 741 L841 671 L863 741 Z M845 741 L862 685 L879 741 Z M861 742 L874 704 L886 742 Z M863 742 L883 689 L903 742 Z M878 743 L898 688 L918 743 Z M895 743 L912 699 L929 743 Z M917 744 L931 695 L945 744 Z M931 744 L950 678 L970 744 Z M952 745 L967 695 L982 745 Z M965 745 L981 691 L998 745 Z M976 746 L993 691 L1010 746 Z M994 746 L1007 705 L1019 746 Z M1007 746 L1016 717 L1025 746 Z M1019 747 L1031 707 L1043 747 Z M1029 747 L1051 688 L1073 747 Z M1043 741 L1073 659 L1103 741 Z M1073 737 L1089 689 L1105 737 Z M1094 733 L1107 694 L1121 733 Z M1098 730 L1117 676 L1136 730 Z M1107 728 L1127 660 L1147 728 Z M1115 725 L1141 631 L1168 725 Z M1127 722 L1152 636 L1177 722 Z M1154 719 L1168 677 L1181 719 Z M1166 716 L1188 645 L1211 716 Z M1185 714 L1207 648 L1229 714 Z M1184 713 L1216 626 L1247 713 Z M1201 711 L1230 633 L1258 711 Z M1227 711 L1242 660 L1256 711 Z M1231 710 L1252 649 L1273 710 Z M1249 710 L1262 663 L1275 710 Z M1259 710 L1277 660 L1294 710 Z M1262 710 L1286 636 L1311 710 Z M1280 711 L1308 628 L1336 711 Z M1297 713 L1329 626 L1360 713 Z M1318 715 L1345 638 L1372 715 Z M1343 719 L1366 646 L1389 719 Z M1357 721 L1378 661 L1399 721 Z M1376 724 L1392 672 L1408 724 Z M1395 728 L1410 675 L1426 728 Z M1399 732 L1428 647 L1458 732 Z M1415 734 L1438 665 L1462 734 Z M1420 737 L1448 647 L1477 737 Z M1443 739 L1459 684 L1475 739 Z M1451 744 L1476 659 L1501 744 Z M1467 745 L1489 682 L1510 745 Z M1487 744 L1500 701 L1514 744 Z M1498 744 L1511 706 L1524 744 Z M1513 743 L1528 692 L1542 743 Z M1530 743 L1545 690 L1560 743 Z M1550 742 L1561 708 L1572 742 Z M1569 742 L1581 699 L1594 742 Z M1581 741 L1594 707 L1606 741 Z M1605 741 L1613 714 L1621 741 Z M1602 740 L1624 677 L1647 740 Z" style="fill:var(--m3)"/></g>
+  <rect x="-40" y="772" width="1680" height="2" fill="#fff" opacity=".06"/>
+</svg>
+
+<a class="moon" id="moon" href="https://xat.me/eseedesoledad" target="_blank" rel="noopener" aria-label="Perfil de Sole"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.2 15.3A8.6 8.6 0 0 1 8.7 3.8a.6.6 0 0 0-.8-.7A9.6 9.6 0 1 0 20.9 16.1a.6.6 0 0 0-.7-.8z"/></svg></a>
+<div class="tones" id="tones" role="group" aria-label="Color de la página"></div>
+<div id="aura" aria-hidden="true"></div>
+
+<main class="mid">
+  <a class="av empty" id="av" href="https://xat.com/xHaz" target="_blank" rel="noopener" title="Mi sala: xat.com/xHaz" aria-label="Mi sala en xat"><span class="dot" id="dot" hidden></span></a>
   <h1 class="name">xHaz</h1>
-  <p class="quote" id="quote">“A dónde ir cuando no sabes hacia dónde ir...”<span>02:22</span></p>
-
+  <p class="sub"><span class="st" id="st" hidden><i></i><span id="stw"></span></span><span>id 1004002</span></p>
   <nav class="go" aria-label="Mis páginas">
-    <a id="forum" href="https://forum.xat.com/" target="_blank" rel="noopener"><b>Foro</b><span>Mis frames y guías en el foro de xat</span><i aria-hidden="true">↗</i></a>
-    <a href="https://xhaz222.github.io/tools/" target="_blank" rel="noopener"><b>Tools</b><span>Herramientas para xat que hice yo</span><i aria-hidden="true">↗</i></a>
+    <a id="forum" href="https://forum.xat.com/profile/56973/" target="_blank" rel="noopener" title="Mi perfil en el foro de xat">forum</a>
+    <a href="https://xhaz222.github.io/tools/" target="_blank" rel="noopener" title="Herramientas para xat">tools</a>
   </nav>
-
-  <section class="np" id="np" aria-live="polite" hidden>
-    <div class="disc" id="disc" aria-hidden="true"></div>
-    <span class="what" id="what">Escuchando en Spotify</span>
-    <div class="time"><span id="tm">0:00 / 0:00</span><div class="bar"><i id="pg"></i></div></div>
-    <div class="song" id="song"></div>
-  </section>
 </main>
+
+<section class="np" id="np" aria-live="polite" hidden>
+  <div class="disc" id="disc" aria-hidden="true"></div>
+  <span class="what" id="what">escuchando</span>
+  <div class="song" id="song"></div>
+  <div class="bar"><i id="pg"></i></div>
+</section>
+<div id="ring" aria-hidden="true"><i></i></div>
 
 <script>
 // ---------- ajustes ----------
 const XAT_USER = 'xHaz';
-const FORUM_URL = '';     // link de tu página del foro
-const DISCORD_ID = '';    // tu ID de Discord (para mostrar lo que suena en Spotify con Lanyard)
+const DISCORD_ID = '';   // tu ID de Discord (para mostrar lo que suena en Spotify con Lanyard)
+const TONE = 'noche';    // tono de entrada: noche, plata, vino o ambar
 
 const Q = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-if (FORUM_URL) $('forum').href = FORUM_URL;
 
-// avatar y frase: se leen de tu perfil de xat, así se actualizan solos si los cambias
+// ---------- tonos ----------
+const TONES = [['noche', 'Noche', '#7a8cff'], ['plata', 'Plata', '#c9ccd6'], ['vino', 'Vino', '#e07aa0'], ['ambar', 'Ámbar', '#ffb15c']];
+function setTone(t) {
+  if (!TONES.some(x => x[0] === t)) t = 'noche';
+  document.documentElement.dataset.tone = t;
+  document.querySelectorAll('#tones button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+}
+$('tones').innerHTML = TONES.map(([k, n, c]) => `<button type="button" data-t="${k}" style="--c:${c}" title="${n}" aria-label="Color ${n}" aria-pressed="false"></button>`).join('');
+$('tones').onclick = e => { const b = e.target.closest('button'); if (b) setTone(b.dataset.t); };
+setTone(Q.get('tono') || TONE);
+
+// ---------- cursor (solo con mouse, y no si el sistema pide menos movimiento) ----------
+if (matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  const ring = $('ring'), aura = $('aura');
+  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, ax = x, ay = y, raf = 0;
+  const loop = () => {
+    rx += (x - rx) * .28; ry += (y - ry) * .28; ax += (x - ax) * .07; ay += (y - ay) * .07;
+    ring.style.transform = `translate(${rx}px,${ry}px)`;
+    aura.style.transform = `translate(${ax}px,${ay}px)`;
+    raf = Math.abs(x - rx) + Math.abs(y - ry) + Math.abs(x - ax) + Math.abs(y - ay) > .5 ? requestAnimationFrame(loop) : 0;
+  };
+  addEventListener('pointermove', e => {
+    x = e.clientX; y = e.clientY; document.body.classList.add('cur');
+    ring.classList.toggle('hot', !!e.target.closest('a,button'));
+    if (!raf) raf = requestAnimationFrame(loop);
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => document.body.classList.remove('cur'));
+  addEventListener('blur', () => document.body.classList.remove('cur'));
+  addEventListener('pointerdown', e => {
+    const w = document.createElement('span'); w.className = 'wave';
+    w.style.left = e.clientX + 'px'; w.style.top = e.clientY + 'px';
+    document.body.appendChild(w); setTimeout(() => w.remove(), 850);
+  });
+}
+
+// ---------- avatar desde tu perfil de xat ----------
 fetch('https://xat.com/web_gear/chat/profile2.php?n=' + encodeURIComponent(XAT_USER), { cache: 'no-store' })
   .then(r => r.json()).then(j => {
     const m = (j && ((j.Err && j.Err.Media) || j.Media)) || {};
     const av = String(m.avatar || '').split('#')[0];
     if (/^https:\/\//.test(av)) {
       const im = new Image();
-      im.onload = () => { const el = $('av'); el.classList.remove('empty'); el.textContent = ''; el.style.backgroundImage = `url("${av.replace(/"/g, '')}")`; };
+      im.onload = () => { const el = $('av'); el.classList.remove('empty'); el.style.backgroundImage = `url("${av.replace(/"/g, '')}")`; };
       im.src = av;
     }
-    if (m.aboutnew) {
-      const d = new DOMParser().parseFromString(String(m.aboutnew).replace(/<br\s*\/?>/gi, '\n'), 'text/html');
-      const lines = (d.body.textContent || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 2);
-      if (lines.length) {
-        const q = lines[0].replace(/^["“”]+|["“”]+$/g, '');
-        $('quote').innerHTML = `“${esc(q)}”${lines[1] ? `<span>${esc(lines[1])}</span>` : ''}`;
-      }
-    }
   }).catch(() => { });
+
+// ---------- en línea en xat (API de illuxat) ----------
+async function xatStatus() {
+  if (document.visibilityState !== 'visible') return;
+  try {
+    const j = await fetch('https://illuxat.com/api/online/' + encodeURIComponent(XAT_USER), { cache: 'no-store' }).then(r => r.json());
+    const on = String(j && j.data && j.data.status).toLowerCase() === 'online', s = on ? 'online' : 'offline';
+    $('dot').hidden = false; $('dot').dataset.s = s; $('dot').title = on ? 'En línea en xat' : 'Desconectado de xat';
+    $('st').hidden = false; $('st').dataset.s = s; $('stw').textContent = on ? 'en línea' : 'desconectado';
+  } catch (e) { }
+}
+xatStatus();
+setInterval(xatStatus, 30000);
+document.addEventListener('visibilitychange', xatStatus);
 
 // ---------- lo que suena en Spotify (Discord + Lanyard) ----------
 const discord = (Q.get('discord') || DISCORD_ID).replace(/\D/g, '');
 let sp = null;
-const mmss = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function paint() {
   const np = $('np');
-  if (!sp) {
-    np.classList.remove('on');
-    $('what').textContent = 'Ahora no está sonando nada';
-    $('song').textContent = '';
-    $('disc').style.removeProperty('--art');
-    return;
-  }
+  if (!sp) { np.classList.remove('on'); $('what').textContent = 'nada sonando ahora'; $('song').textContent = ''; $('disc').style.removeProperty('--art'); return; }
   np.classList.add('on');
-  $('what').textContent = 'Escuchando en Spotify';
+  $('what').textContent = 'escuchando';
   const artist = String(sp.artist || '').split(';').map(s => s.trim()).filter(Boolean).join(', ');
   const url = /^[A-Za-z0-9]{10,40}$/.test(sp.track_id || '') ? `https://open.spotify.com/track/${sp.track_id}` : '';
-  const txt = `${esc(sp.song)}${artist ? ` <small>· ${esc(artist)}</small>` : ''}`;
+  const txt = `${esc(sp.song)}${artist ? ` <small>— ${esc(artist)}</small>` : ''}`;
   $('song').innerHTML = url ? `<a href="${url}" target="_blank" rel="noopener">${txt}</a>` : txt;
   $('song').title = `${sp.song || ''}${artist ? ' — ' + artist : ''}`;
   if (/^https:\/\//.test(sp.album_art_url || '')) $('disc').style.setProperty('--art', `url("${sp.album_art_url.replace(/"/g, '')}")`);
@@ -155,10 +252,8 @@ function paint() {
 }
 function tick() {
   if (!sp || !sp.timestamps) return;
-  const { start, end } = sp.timestamps, dur = end - start, el = Math.min(dur, Date.now() - start);
-  if (!(dur > 0)) { $('tm').textContent = ''; return; }
-  $('tm').textContent = `${mmss(el)} / ${mmss(dur)}`;
-  $('pg').style.width = (el / dur * 100).toFixed(1) + '%';
+  const { start, end } = sp.timestamps, dur = end - start;
+  if (dur > 0) $('pg').style.width = (Math.min(dur, Date.now() - start) / dur * 100).toFixed(1) + '%';
 }
 async function poll() {
   if (document.visibilityState !== 'visible') return;
@@ -171,9 +266,7 @@ async function poll() {
   } catch (e) { }
 }
 if (discord) {
-  poll();
-  setInterval(poll, 15000);
-  setInterval(tick, 1000);
+  poll(); setInterval(poll, 15000); setInterval(tick, 1000);
   document.addEventListener('visibilitychange', poll);
 }
 </script>
