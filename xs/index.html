@@ -44,6 +44,9 @@ body{position:relative;min-height:100%;overflow:hidden;background:var(--sky1);co
 .moon:hover,.moon:focus-visible{filter:drop-shadow(0 0 18px rgba(255,248,225,.55))}
 .moon:hover svg,.moon:focus-visible svg{transform:rotate(-16deg) scale(1.12)}
 .moon:focus-visible{outline:1px solid rgba(255,255,255,.5);outline-offset:4px}
+.whisper{position:absolute;left:50%;top:100%;margin-top:4px;padding-left:.4em;white-space:nowrap;font-size:11px;font-weight:300;letter-spacing:.4em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 12px rgba(var(--glow),.9);opacity:0;filter:blur(3px);transform:translate(-50%,6px);pointer-events:none;transition:opacity 1.4s ease,filter 1.4s ease,transform 1.4s ease}
+.moon:focus-visible .whisper,.whisper.show{opacity:.92;filter:none;transform:translate(-50%,0)}
+@media (hover:hover){.moon:hover .whisper{opacity:.92;filter:none;transform:translate(-50%,0)}}
 
 /* ---------- contenido ---------- */
 .mid{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px 22vh;text-align:center}
@@ -51,11 +54,9 @@ body{position:relative;min-height:100%;overflow:hidden;background:var(--sky1);co
 .av.empty::before{content:'xH';position:absolute;inset:0;display:grid;place-items:center;font-weight:300;letter-spacing:.1em;color:var(--mute)}
 .dot{position:absolute;right:-1px;bottom:1px;width:14px;height:14px;border-radius:50%;border:3px solid var(--sky2);background:#6b7089}
 .dot[data-s="online"]{background:#46d38a;box-shadow:0 0 10px rgba(70,211,138,.7)}
+.dot[data-s="offline"]{background:#ff5d6c;box-shadow:0 0 10px rgba(255,93,108,.6)}
 .name{margin:26px 0 10px;font-weight:300;font-size:clamp(52px,8.6vw,104px);line-height:1;letter-spacing:.42em;padding-left:.42em;color:var(--ink);text-shadow:0 0 34px rgba(var(--glow),.35);white-space:nowrap}
 .sub{display:flex;gap:22px;align-items:center;font-size:12.5px;letter-spacing:.32em;text-transform:lowercase;color:var(--mute)}
-.sub .st{display:flex;align-items:center;gap:8px}
-.sub .st i{width:6px;height:6px;border-radius:50%;background:#6b7089}
-.sub .st[data-s="online"] i{background:#46d38a;box-shadow:0 0 8px rgba(70,211,138,.8)}
 .go{display:flex;gap:16px;margin-top:38px}
 .go a{position:relative;padding:12px 26px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;letter-spacing:.36em;text-transform:lowercase;padding-left:calc(26px + .36em);background:rgba(255,255,255,.025);backdrop-filter:blur(3px);transition:border-color .3s,background .3s,box-shadow .3s}
 .go a:hover,.go a:focus-visible{border-color:rgba(var(--glow),.6);background:rgba(var(--glow),.08);box-shadow:0 0 26px rgba(var(--glow),.25)}
@@ -141,14 +142,14 @@ body.cur #ring,body.cur #aura{opacity:1}
   <rect x="-40" y="772" width="1680" height="2" fill="#fff" opacity=".06"/>
 </svg>
 
-<a class="moon" id="moon" href="https://xat.me/eseedesoledad" target="_blank" rel="noopener" aria-label="Perfil de Sole"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.2 15.3A8.6 8.6 0 0 1 8.7 3.8a.6.6 0 0 0-.8-.7A9.6 9.6 0 1 0 20.9 16.1a.6.6 0 0 0-.7-.8z"/></svg></a>
+<a class="moon" id="moon" href="https://xat.me/eseedesoledad" target="_blank" rel="noopener" aria-label="Perfil de Sole"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.2 15.3A8.6 8.6 0 0 1 8.7 3.8a.6.6 0 0 0-.8-.7A9.6 9.6 0 1 0 20.9 16.1a.6.6 0 0 0-.7-.8z"/></svg><span class="whisper" lang="lt" aria-hidden="true">tu man svarbus</span></a>
 <div class="tones" id="tones" role="group" aria-label="Color de la página"></div>
 <div id="aura" aria-hidden="true"></div>
 
 <main class="mid">
   <a class="av empty" id="av" href="https://xat.com/xHaz" target="_blank" rel="noopener" title="Mi sala: xat.com/xHaz" aria-label="Mi sala en xat"><span class="dot" id="dot" hidden></span></a>
   <h1 class="name">xHaz</h1>
-  <p class="sub"><span class="st" id="st" hidden><i></i><span id="stw"></span></span><span>id 1004002</span></p>
+  <p class="sub"><span>id 1004002</span></p>
   <nav class="go" aria-label="Mis páginas">
     <a id="forum" href="https://forum.xat.com/profile/56973/" target="_blank" rel="noopener" title="Mi perfil en el foro de xat">forum</a>
     <a href="https://xhaz222.github.io/tools/" target="_blank" rel="noopener" title="Herramientas para xat">tools</a>
@@ -166,7 +167,7 @@ body.cur #ring,body.cur #aura{opacity:1}
 <script>
 // ---------- ajustes ----------
 const XAT_USER = 'xHaz';
-const DISCORD_ID = '';   // tu ID de Discord (para mostrar lo que suena en Spotify con Lanyard)
+const DISCORD_ID = '809525096653520926';   // tu ID de Discord (para mostrar lo que suena en Spotify con Lanyard)
 const TONE = 'noche';    // tono de entrada: noche, plata, vino o ambar
 
 const Q = new URLSearchParams(location.search);
@@ -220,6 +221,10 @@ fetch('https://xat.com/web_gear/chat/profile2.php?n=' + encodeURIComponent(XAT_U
     }
   }).catch(() => { });
 
+// ---------- la frase bajo la luna: sale al pasar el cursor, al tocarla o al darle click ----------
+const WH = document.querySelector('.whisper'); let whT;
+$('moon').addEventListener('pointerdown', () => { WH.classList.add('show'); clearTimeout(whT); whT = setTimeout(() => WH.classList.remove('show'), 4000); });
+
 // ---------- en línea en xat (API de illuxat) ----------
 async function xatStatus() {
   if (document.visibilityState !== 'visible') return;
@@ -227,7 +232,6 @@ async function xatStatus() {
     const j = await fetch('https://illuxat.com/api/online/' + encodeURIComponent(XAT_USER), { cache: 'no-store' }).then(r => r.json());
     const on = String(j && j.data && j.data.status).toLowerCase() === 'online', s = on ? 'online' : 'offline';
     $('dot').hidden = false; $('dot').dataset.s = s; $('dot').title = on ? 'En línea en xat' : 'Desconectado de xat';
-    $('st').hidden = false; $('st').dataset.s = s; $('stw').textContent = on ? 'en línea' : 'desconectado';
   } catch (e) { }
 }
 xatStatus();
