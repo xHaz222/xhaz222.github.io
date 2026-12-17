@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Groups slider · idea by xHaz</title>
+<meta name="description" content="A proposal for xat's group pages: keep several chats on one page and slide between them.">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#060922;overflow:hidden}
+body{font-family:Poppins,system-ui,sans-serif;color:#e9ecff}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer;padding:0}
+:focus-visible{outline:2px solid #8ea0ff;outline-offset:2px}
+
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;
+  background:radial-gradient(900px 520px at 50% 30%,rgba(55,80,255,.15),transparent 70%),radial-gradient(700px 500px at 8% 92%,rgba(110,60,255,.12),transparent 70%),#060922}
+.stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.2px 1.2px at 12% 30%,#fff8,transparent),radial-gradient(1px 1px at 22% 72%,#fff6,transparent),radial-gradient(1.4px 1.4px at 38% 46%,#fff7,transparent),radial-gradient(1px 1px at 47% 94%,#fff5,transparent),radial-gradient(1.2px 1.2px at 86% 24%,#fff6,transparent),radial-gradient(1px 1px at 64% 92%,#fff5,transparent),radial-gradient(1.3px 1.3px at 92% 62%,#fff7,transparent),radial-gradient(1px 1px at 84% 86%,#fff5,transparent),radial-gradient(1.2px 1.2px at 6% 58%,#fff6,transparent)}
+
+/* barra de arriba */
+.bar{position:absolute;left:0;right:0;top:0;height:92px;background:linear-gradient(180deg,#121a5e,#0c1142);border-bottom:1px solid rgba(90,120,255,.35);box-shadow:0 10px 40px rgba(0,0,0,.35);z-index:3}
+.ghost{position:absolute;left:44px;top:22px;display:flex;align-items:center;gap:14px;opacity:.28}
+.ghost i{display:block;width:54px;height:46px;border-radius:14px;background:#7f8cff}
+.ghost b{display:block;width:150px;height:16px;border-radius:8px;background:#aab3ff;margin-bottom:9px}
+.ghost s{display:block;width:330px;height:9px;border-radius:5px;background:#8c95e8}
+.right{position:absolute;right:30px;top:12px;height:68px;display:flex;align-items:center;gap:18px;color:#d4daff}
+.right .ic{width:56px;height:56px;display:grid;place-items:center;opacity:.9}
+.av{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#c9cfef 0 22%,transparent 23%),radial-gradient(circle at 50% 100%,#c9cfef 0 42%,transparent 43%),#2b3373;border:2px solid #4b59c9;box-shadow:0 0 0 4px rgba(75,89,201,.18)}
+
+/* grupos guardados */
+.tabs{position:absolute;left:0;right:0;top:118px;display:flex;justify-content:center;gap:10px;z-index:4}
+.tab{position:relative;display:flex;align-items:center;gap:10px;height:46px;padding:0 18px 0 8px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:16px;font-weight:500;color:#c3caf5;transition:background .2s,border-color .2s,color .2s}
+.tab:hover{background:rgba(255,255,255,.09)}
+.tab[aria-selected="true"]{background:rgba(255,255,255,.14);border-color:rgba(150,170,255,.5);color:#fff}
+.tab .gi{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+.tab .x{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;display:none;place-items:center;background:#2a3170;color:#c3caf5;font-size:13px;line-height:1;box-shadow:0 0 0 2px #060922}
+.tab:hover .x,.tab:focus-within .x{display:grid}
+.add{height:46px;padding:0 18px;border-radius:999px;border:1px dashed rgba(150,170,255,.5);color:#aab4ff;font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px}
+.add:hover{background:rgba(255,255,255,.05)}
+.addform{display:none;align-items:center;height:46px;padding:0 6px 0 16px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(150,170,255,.5);font-size:16px}
+.addform.on{display:flex}
+.addform span{color:#8f98cf}
+.addform input{width:150px;height:100%;outline:none;font-size:16px}
+.addform button{height:34px;padding:0 16px;border-radius:999px;background:#2f47ff;color:#fff;font-weight:600;font-size:14.5px}
+
+/* el carrusel de chats */
+.track{position:absolute;left:0;right:0;top:196px;height:620px;touch-action:pan-y;cursor:grab}
+.track.drag{cursor:grabbing}
+.slide{position:absolute;left:530px;top:0;width:860px;height:600px;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;will-change:transform}
+.track.drag .slide{transition:none}
+.chat{position:absolute;inset:0;border-radius:22px;border:2px solid rgba(90,120,255,.6);box-shadow:0 0 44px rgba(60,90,255,.35);overflow:hidden}
+.slide:not(.cur) .chat{border-color:rgba(90,120,255,.3);box-shadow:none}
+.chat .msgs{position:absolute;left:18px;top:18px;width:610px;bottom:90px;border-radius:14px;background:rgba(255,255,255,.18)}
+.chat .row{display:flex;gap:12px;align-items:center;padding:12px 16px}
+.chat .row i{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55);flex:none}
+.chat .row span{display:block;height:11px;border-radius:6px;background:rgba(20,24,70,.35)}
+.chat .row span+span{margin-top:8px;background:rgba(20,24,70,.55)}
+.chat .users{position:absolute;right:18px;top:18px;width:196px;bottom:150px;border-radius:14px;background:rgba(255,255,255,.18);padding:12px}
+.chat .users b{display:grid;place-items:center;height:30px;border-radius:15px;background:rgba(20,30,110,.75);margin-bottom:12px;font-size:15px;font-weight:600;color:#fff}
+.chat .users span{display:flex;gap:8px;align-items:center;margin:11px 2px}
+.chat .users span::before{content:'';width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.55)}
+.chat .users span::after{content:'';height:9px;flex:1;border-radius:5px;background:rgba(20,24,70,.4)}
+.chat .input{position:absolute;left:18px;right:230px;bottom:18px;height:56px;border-radius:14px;background:rgba(255,255,255,.22)}
+.chat .cb{position:absolute;right:18px;width:196px;height:52px;border-radius:26px;display:grid;place-items:center;font-weight:600;font-size:16px;color:#fff;background:#1b2585;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.chat .cb.b1{bottom:80px}
+.chat .cb.b2{bottom:18px}
+.arrow{position:absolute;top:470px;width:56px;height:56px;margin-top:-28px;border-radius:50%;display:grid;place-items:center;background:rgba(18,24,70,.85);border:1px solid rgba(150,170,255,.4);color:#fff;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:background .2s,opacity .2s}
+.arrow:hover{background:#2f47ff}
+.arrow[disabled]{opacity:0;pointer-events:none}
+#prev{left:442px}
+#next{left:1422px}
+@media (prefers-reduced-motion:reduce){.slide,.tab{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="stars"></div>
+  <header class="bar">
+    <div class="ghost" aria-hidden="true"><i></i><div><b></b><s></s></div></div>
+    <div class="right" aria-hidden="true">
+      <span class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.5 3.4 6L4.6 21l4.5-2.5c.9.2 1.9.3 2.9.3 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg></span>
+      <span class="ic"><svg width="32" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M7 8V7a5 5 0 0 1 10 0v1h2.2l1 13H3.8l1-13H7zm2 0h6V7a3 3 0 0 0-6 0v1z"/></svg></span>
+      <span class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M14.6 3.2l6.2 6.2-2.8 2.8-1.4-1.4-9.9 9.9a2 2 0 0 1-2.8-2.8l9.9-9.9-1.4-1.4 2.2-3.4z"/></svg></span>
+      <span class="av"></span>
+      <span class="ic"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c2.6 2.6 3.9 5.6 3.9 9.2s-1.3 6.6-3.9 9.2M12 2.8C9.4 5.4 8.1 8.4 8.1 12s1.3 6.6 3.9 9.2"/></svg></span>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="My groups"></div>
+  <div class="track" id="track"></div>
+  <button class="arrow" id="prev" aria-label="Previous group"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="arrow" id="next" aria-label="Next group"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $('stage').style.transform = `translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize', fit); fit();
+
+const COLORS = [
+  ['#6d5dfc', '#2fb4ff', 'radial-gradient(420px 260px at 78% 30%,rgba(255,170,120,.35),transparent 70%),radial-gradient(520px 320px at 20% 80%,rgba(120,210,255,.28),transparent 70%),linear-gradient(135deg,#4e5bc9,#7d6fd9 55%,#5a8fd8)'],
+  ['#11998e', '#38ef7d', 'radial-gradient(460px 280px at 70% 25%,rgba(255,236,150,.3),transparent 70%),linear-gradient(135deg,#0f7f78,#2bb673 60%,#7fd18b)'],
+  ['#f7971e', '#ffd200', 'radial-gradient(460px 280px at 30% 30%,rgba(255,255,255,.25),transparent 70%),linear-gradient(135deg,#e2652d,#f2a03d 55%,#f5c955)'],
+  ['#fc466b', '#3f5efb', 'radial-gradient(460px 280px at 75% 70%,rgba(255,200,230,.3),transparent 70%),linear-gradient(135deg,#b8336a,#7a4fd6 60%,#4f6ae8)'],
+  ['#8e2de2', '#4a00e0', 'radial-gradient(460px 280px at 40% 20%,rgba(200,160,255,.3),transparent 70%),linear-gradient(135deg,#5b2bb8,#7f3fe0 55%,#a66cf0)'],
+];
+let groups = ['lab', 'trade', 'help'].map((n, i) => ({ n, c: COLORS[i] }));
+let cur = 0, dx = 0;
+
+const chatHTML = g => `<div class="chat" style="background:${g.c[2]}"><div class="msgs">${[[90, 300], [70, 420], [110, 250], [80, 380], [95, 330], [60, 200]].map(([a, b]) => `<div class="row"><i></i><div style="flex:1"><span style="width:${a}px"></span><span style="width:${b}px"></span></div></div>`).join('')}</div><div class="users"><b>${esc(g.n)}</b>${'<span></span>'.repeat(10)}</div><div class="input"></div><div class="cb b1">edit your xat</div><div class="cb b2">disconnect</div></div>`;
+
+function build() {
+  $('track').innerHTML = groups.map((g, i) => `<div class="slide" data-i="${i}" aria-hidden="${i !== cur}">${chatHTML(g)}</div>`).join('');
+  drawTabs(); layout();
+}
+function drawTabs() {
+  $('tabs').innerHTML = groups.map((g, i) => `<button class="tab" role="tab" data-i="${i}" aria-selected="${i === cur}"><span class="gi" style="background:linear-gradient(135deg,${g.c[0]},${g.c[1]})">${esc(g.n[0].toUpperCase())}</span>${esc(g.n)}${groups.length > 1 ? `<span class="x" data-x="${i}" role="button" aria-label="Remove ${esc(g.n)}">×</span>` : ''}</button>`).join('')
+    + `<button class="add" id="add"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>add</button>`
+    + `<form class="addform" id="addform"><span>xat.com/</span><input id="gname" maxlength="30" autocomplete="off" aria-label="Group name" placeholder="group"><button type="submit">keep</button></form>`;
+}
+function layout() {
+  document.querySelectorAll('.slide').forEach(s => {
+    const i = +s.dataset.i, d = i - cur, near = Math.abs(d) <= 1;
+    s.classList.toggle('cur', d === 0);
+    s.style.transform = `translateX(${d * 920 + dx}px) scale(${d === 0 ? 1 : .86})`;
+    s.style.opacity = d === 0 ? 1 : near ? .45 : 0;
+    s.setAttribute('aria-hidden', d !== 0);
+  });
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', +t.dataset.i === cur));
+  $('prev').disabled = cur === 0; $('next').disabled = cur === groups.length - 1;
+}
+function go(i) { cur = Math.max(0, Math.min(groups.length - 1, i)); dx = 0; layout(); }
+
+$('prev').onclick = () => go(cur - 1);
+$('next').onclick = () => go(cur + 1);
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowLeft') go(cur - 1);
+  if (e.key === 'ArrowRight') go(cur + 1);
+});
+$('tabs').addEventListener('click', e => {
+  const x = e.target.closest('[data-x]');
+  if (x) { e.stopPropagation(); const i = +x.dataset.x; groups.splice(i, 1); if (cur >= groups.length || i < cur) cur = Math.max(0, cur - 1); build(); return; }
+  const t = e.target.closest('.tab'); if (t) return go(+t.dataset.i);
+  if (e.target.closest('#add')) { $('add').style.display = 'none'; $('addform').classList.add('on'); $('gname').focus(); }
+});
+$('tabs').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('gname').value.trim().replace(/[^a-zA-Z0-9_]/g, '');
+  if (!n) return;
+  const have = groups.findIndex(g => g.n.toLowerCase() === n.toLowerCase());
+  if (have >= 0) { build(); return go(have); }
+  groups.push({ n, c: COLORS[groups.length % COLORS.length] }); cur = groups.length - 1; build();
+});
+$('tabs').addEventListener('keydown', e => { if (e.key === 'Escape' && $('addform').classList.contains('on')) drawTabs(); });
+
+// arrastrar o deslizar con el dedo
+let sx = null, k = 1;
+$('track').addEventListener('pointerdown', e => { sx = e.clientX; k = $('stage').getBoundingClientRect().width / 1920; $('track').setPointerCapture(e.pointerId); });
+$('track').addEventListener('pointermove', e => { if (sx == null) return; dx = (e.clientX - sx) / k; if (Math.abs(dx) > 6) $('track').classList.add('drag'); layout(); });
+const end = () => { if (sx == null) return; $('track').classList.remove('drag'); const d = dx; sx = null; dx = 0; if (d < -120) go(cur + 1); else if (d > 120) go(cur - 1); else layout(); };
+$('track').addEventListener('pointerup', end);
+$('track').addEventListener('pointercancel', end);
+
+const G = new URLSearchParams(location.search).get('g');
+if (G) { const i = groups.findIndex(g => g.n === G.toLowerCase()); if (i >= 0) cur = i; }
+build();
+</script>
+</body>
+</html>
