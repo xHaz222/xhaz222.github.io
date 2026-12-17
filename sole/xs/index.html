@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sole</title>
+<meta name="description" content="xatspace de Sole">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#040a24">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,500;1,600&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g1:#f0a52a;--g2:#f6cf55;--g3:#fff0bf;
+  --ink:#fff6e2;--mute:#a7b3dc;
+  --hz:75vh;
+  --serif:"Bodoni Moda",Didot,Georgia,serif;--sans:Outfit,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{min-height:100vh;overflow:hidden;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+  background:linear-gradient(to bottom,#01040f 0%,#040b26 30%,#0a1c52 55%,#16307a 66%,#2c3c7e 72%,#3f4277 76%,#1a1f45 100%)}
+a{color:inherit}
+:focus-visible{outline:1px solid rgba(255,240,191,.7);outline-offset:4px}
+
+/* cielo */
+.stars{position:fixed;left:0;right:0;top:0;height:68vh;width:100%;fill:#fff;pointer-events:none}
+.stars .tw{animation:tw 6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
+.lucero{position:fixed;left:71%;top:53vh;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#fffbe9;box-shadow:0 0 8px 2px rgba(255,246,214,.9),0 0 26px 6px rgba(246,207,85,.35);animation:late 5s ease-in-out infinite;pointer-events:none}
+.lucero::before,.lucero::after{content:'';position:absolute;left:50%;top:50%;background:linear-gradient(90deg,transparent,rgba(255,250,230,.8),transparent);transform:translate(-50%,-50%)}
+.lucero::before{width:26px;height:1px}
+.lucero::after{width:1px;height:26px;background:linear-gradient(transparent,rgba(255,250,230,.8),transparent)}
+@keyframes late{0%,100%{opacity:.75;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
+
+/* el resplandor dorado del atardecer, en medio */
+.sol{position:fixed;left:50%;top:var(--hz);width:190vmax;height:80vh;transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(ellipse 34% 20% at 50% 50%,rgba(255,228,150,.92) 0%,rgba(248,190,72,.66) 14%,rgba(226,140,40,.34) 36%,rgba(150,96,92,.14) 62%,transparent 100%)}
+.haze{position:fixed;left:0;right:0;top:calc(var(--hz) - 22vh);height:22vh;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,rgba(240,170,60,.08) 55%,rgba(246,184,70,.22));mask:radial-gradient(ellipse 62% 100% at 50% 100%,#000 20%,transparent 75%);-webkit-mask:radial-gradient(ellipse 62% 100% at 50% 100%,#000 20%,transparent 75%)}
+.ground{position:fixed;left:0;right:0;top:var(--hz);bottom:0;pointer-events:none;background:linear-gradient(to bottom,#10183f 0%,#070c27 26%,#02040f 100%)}
+.ground::before{content:'';position:absolute;left:0;right:0;top:-1px;height:2px;background:linear-gradient(90deg,transparent 4%,rgba(246,207,85,.25) 30%,rgba(255,236,170,.95) 50%,rgba(246,207,85,.25) 70%,transparent 96%)}
+.ground::after{content:'';position:absolute;left:50%;top:0;width:70vw;height:14vh;transform:translateX(-50%);background:radial-gradient(ellipse 50% 60% at 50% 0%,rgba(246,190,72,.22),transparent 70%)}
+
+/* luz dorada que sigue al cursor */
+#luz{position:fixed;left:0;top:0;width:480px;height:480px;margin:-240px 0 0 -240px;border-radius:50%;pointer-events:none;z-index:1;opacity:0;transition:opacity .5s;
+  background:radial-gradient(circle,rgba(246,207,85,.13),rgba(246,207,85,.04) 42%,transparent 68%)}
+body.cur #luz{opacity:1}
+
+/* estela de luz al deslizar el dedo */
+#trail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+
+/* la frase en el cielo */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.sub2{position:fixed;left:50%;top:0;transform:translate(-50%,0);z-index:3;pointer-events:none;white-space:nowrap;font-size:clamp(12px,1.6vw,18px);font-weight:300;letter-spacing:.42em;padding-left:.42em;color:rgba(255,236,180,.92);opacity:0;filter:blur(6px);transition:opacity 1s ease,filter 1s ease}
+.sub2.on{opacity:1;filter:none}
+.lucero-btn{position:fixed;left:71%;top:53vh;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;z-index:3;background:none;border:0;cursor:pointer}
+.frase{position:fixed;left:50%;top:36vh;transform:translate(-50%,-50%);z-index:3;width:min(94vw,1100px);text-align:center;pointer-events:none}
+.frase .big{display:block;font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(54px,9vw,128px);line-height:1.05;white-space:nowrap}
+.frase .big span{display:inline-block;opacity:0;filter:blur(10px);transform:translateY(12px) scale(.96);
+  background:linear-gradient(180deg,var(--g3) 10%,var(--g2) 50%,#e0a12a 82%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  transition:opacity .7s ease,filter .9s ease,transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 55ms)}
+.frase .small{display:block;margin-top:14px;font-size:clamp(13px,1.6vw,18px);font-weight:300;letter-spacing:.42em;padding-left:.42em;color:rgba(255,236,180,.9);opacity:0;filter:blur(6px);transition:opacity 1s ease .75s,filter 1s ease .75s}
+.frase .twk{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff6d6;box-shadow:0 0 10px 3px rgba(246,207,85,.75);opacity:0;transform:scale(.2);transition:opacity .6s ease,transform .6s ease;transition-delay:calc(.4s + var(--i) * 90ms)}
+.frase.on .big span{opacity:1;filter:none;transform:none}
+.frase.on .small{opacity:1;filter:none}
+.frase.on .twk{opacity:1;transform:scale(1)}
+.frase.out .big span{opacity:0;filter:blur(8px);transform:translateY(-14px);transition-duration:1s;transition-delay:calc(var(--i) * 35ms)}
+.frase.out .small,.frase.out .twk{opacity:0;filter:blur(6px);transition-delay:0s;transition-duration:.8s}
+.mid,.np{transition:opacity .7s ease}
+body.frase-on .mid{opacity:0}
+body.frase-on .np{opacity:.3}
+
+/* contenido */
+.mid{position:fixed;left:50%;top:35vh;transform:translate(-50%,-50%);z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;width:min(92vw,640px)}
+.av{position:relative;display:block;width:124px;height:124px;border-radius:50%;border:2px solid transparent;
+  background:linear-gradient(#0a1747,#0a1747) padding-box,linear-gradient(150deg,var(--g3),var(--g2) 40%,#b07a0c) border-box;box-shadow:0 0 38px rgba(246,190,70,.28)}
+.av .pic{position:absolute;inset:5px;border-radius:50%;background:center/cover no-repeat,radial-gradient(circle at 50% 36%,rgba(255,255,255,.28) 0 20%,transparent 21%),radial-gradient(circle at 50% 100%,rgba(255,255,255,.28) 0 42%,transparent 43%),#13265f}
+.dot{position:absolute;right:7px;bottom:7px;width:16px;height:16px;border-radius:50%;background:#7a7f9e;box-shadow:0 0 0 3px #0a1747}
+.dot[data-s="online"]{background:#46d38a;box-shadow:0 0 0 3px #0a1747,0 0 12px rgba(70,211,138,.8)}
+.dot[data-s="offline"]{background:#ff5d6c;box-shadow:0 0 0 3px #0a1747,0 0 12px rgba(255,93,108,.6)}
+.name{margin-top:16px;font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(70px,10vw,124px);line-height:1;letter-spacing:.01em;padding:0 .06em .04em;
+  background:linear-gradient(180deg,var(--g3) 8%,var(--g2) 48%,#e0a12a 78%,#b07a0c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px rgba(246,190,70,.3))}
+.id{margin-top:8px;font-size:12px;font-weight:300;letter-spacing:.5em;padding-left:.5em;color:rgba(255,232,170,.7)}
+
+/* lo que suena en Spotify */
+.np{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;width:min(440px,calc(100vw - 40px))}
+.np[hidden]{display:none}
+.disc{grid-row:span 3;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#0a1747 0 15%,transparent 16%),var(--art,linear-gradient(135deg,var(--g2),#8a5a08));background-size:cover;background-position:center;box-shadow:0 0 0 2px rgba(246,207,85,.5),0 0 18px rgba(246,190,70,.25)}
+.np.on .disc{animation:spin 3.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.what{font-size:11px;letter-spacing:.3em;color:var(--mute)}
+.song{min-width:0;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song a{text-decoration:none}
+.song small{font-size:13px;color:var(--mute)}
+.bar{height:2px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:0;background:var(--g2)}
+.np:not(.on) .bar{visibility:hidden}
+
+@media (max-width:640px){
+  :root{--hz:73vh}
+  .mid{top:34vh}
+  .name{font-size:86px}
+  .av{width:108px;height:108px}
+  .lucero,.lucero-btn{left:84%;top:53vh}
+  .frase{top:30vh}
+  .frase .big{font-size:13.5vw}
+  .frase .small{font-size:11px;letter-spacing:.3em;padding-left:.3em}
+  .sol{height:52vh;width:240vmax}
+}
+@media (prefers-reduced-motion:reduce){.stars .tw,.lucero,.np.on .disc{animation:none}#luz,#trail{display:none}.frase .big span,.frase .small,.frase .twk{transition-duration:.01s!important;transition-delay:0s!important;transform:none!important;filter:none!important}}
+</style>
+</head>
+<body>
+<svg class="stars" viewBox="0 0 1600 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="730" cy="3" r="0.5" opacity="0.4"/><circle cx="1284" cy="444" r="0.9" opacity="0.2"/><circle cx="68" cy="479" r="1.0" opacity="0.09"/><circle cx="1568" cy="0" r="0.8" opacity="0.62"/><circle cx="510" cy="14" r="1.0" opacity="0.34"/><circle cx="695" cy="1" r="0.5" opacity="0.62"/><circle cx="434" cy="449" r="0.8" opacity="0.19"/><circle cx="1397" cy="3" r="0.6" opacity="0.98"/><circle cx="284" cy="535" r="1.4" opacity="0.06" class="tw" style="animation-delay:-2.7s"/><circle cx="340" cy="2" r="0.6" opacity="0.63" class="tw" style="animation-delay:-5.3s"/><circle cx="1593" cy="334" r="0.7" opacity="0.17"/><circle cx="1096" cy="85" r="0.6" opacity="0.48" class="tw" style="animation-delay:-1.8s"/><circle cx="1408" cy="102" r="0.8" opacity="0.83"/><circle cx="577" cy="138" r="1.2" opacity="0.43"/><circle cx="1115" cy="0" r="0.8" opacity="0.53"/><circle cx="743" cy="44" r="0.7" opacity="0.92"/><circle cx="1475" cy="1" r="1.4" opacity="0.77"/><circle cx="804" cy="39" r="0.9" opacity="0.52"/><circle cx="888" cy="183" r="1.2" opacity="0.64"/><circle cx="53" cy="248" r="0.6" opacity="0.22"/><circle cx="435" cy="109" r="0.8" opacity="0.49"/><circle cx="900" cy="35" r="0.7" opacity="0.34"/><circle cx="291" cy="410" r="1.4" opacity="0.31"/><circle cx="1122" cy="346" r="0.9" opacity="0.19"/><circle cx="943" cy="1" r="1.0" opacity="0.75"/><circle cx="22" cy="432" r="0.6" opacity="0.27"/><circle cx="420" cy="15" r="1.4" opacity="0.41"/><circle cx="322" cy="5" r="0.6" opacity="0.45"/><circle cx="126" cy="538" r="1.4" opacity="0.06"/><circle cx="268" cy="66" r="1.2" opacity="0.65"/><circle cx="78" cy="551" r="0.5" opacity="0.08"/><circle cx="1535" cy="496" r="0.8" opacity="0.18" class="tw" style="animation-delay:-1.3s"/><circle cx="1093" cy="226" r="0.7" opacity="0.23"/><circle cx="1119" cy="86" r="0.9" opacity="0.52"/><circle cx="136" cy="179" r="1.4" opacity="0.4" class="tw" style="animation-delay:-3.1s"/><circle cx="1123" cy="162" r="0.6" opacity="0.74" class="tw" style="animation-delay:-5.2s"/><circle cx="328" cy="23" r="1.0" opacity="0.74"/><circle cx="1471" cy="10" r="1.0" opacity="0.79"/><circle cx="1234" cy="226" r="0.5" opacity="0.27"/><circle cx="1130" cy="327" r="0.8" opacity="0.41"/><circle cx="1485" cy="292" r="0.6" opacity="0.26"/><circle cx="636" cy="210" r="0.9" opacity="0.26"/><circle cx="1429" cy="31" r="0.7" opacity="0.39"/><circle cx="1459" cy="190" r="1.0" opacity="0.69"/><circle cx="1350" cy="321" r="0.6" opacity="0.19"/><circle cx="1039" cy="233" r="1.0" opacity="0.25"/><circle cx="534" cy="206" r="0.7" opacity="0.37" class="tw" style="animation-delay:-4.3s"/><circle cx="1307" cy="355" r="1.0" opacity="0.41" class="tw" style="animation-delay:-3.7s"/><circle cx="237" cy="236" r="0.8" opacity="0.38" class="tw" style="animation-delay:-5.7s"/><circle cx="72" cy="100" r="1.2" opacity="0.83" class="tw" style="animation-delay:-0.4s"/><circle cx="1069" cy="65" r="0.9" opacity="0.49"/><circle cx="330" cy="371" r="1.0" opacity="0.17"/><circle cx="14" cy="451" r="0.9" opacity="0.11"/><circle cx="1355" cy="310" r="0.7" opacity="0.44"/><circle cx="2" cy="7" r="0.8" opacity="0.62"/><circle cx="488" cy="251" r="1.2" opacity="0.22"/><circle cx="862" cy="152" r="0.6" opacity="0.39"/><circle cx="178" cy="9" r="0.7" opacity="0.44"/><circle cx="594" cy="149" r="0.9" opacity="0.41"/><circle cx="381" cy="527" r="0.9" opacity="0.08"/><circle cx="507" cy="8" r="1.0" opacity="0.39"/><circle cx="124" cy="149" r="0.5" opacity="0.63"/><circle cx="86" cy="185" r="1.4" opacity="0.33"/><circle cx="1225" cy="50" r="1.0" opacity="0.57" class="tw" style="animation-delay:-2.5s"/><circle cx="1514" cy="34" r="0.7" opacity="0.53"/><circle cx="19" cy="2" r="0.8" opacity="0.47"/><circle cx="80" cy="511" r="0.6" opacity="0.15" class="tw" style="animation-delay:-1.9s"/><circle cx="750" cy="486" r="1.0" opacity="0.12"/><circle cx="1588" cy="23" r="0.6" opacity="0.95"/><circle cx="607" cy="307" r="1.0" opacity="0.47"/><circle cx="327" cy="59" r="1.4" opacity="0.45"/><circle cx="707" cy="417" r="0.7" opacity="0.32" class="tw" style="animation-delay:-2.2s"/><circle cx="32" cy="174" r="0.9" opacity="0.43"/><circle cx="588" cy="174" r="0.8" opacity="0.39"/><circle cx="186" cy="24" r="0.7" opacity="0.35"/><circle cx="1505" cy="268" r="1.4" opacity="0.47"/><circle cx="1386" cy="262" r="0.7" opacity="0.22"/><circle cx="1332" cy="450" r="1.4" opacity="0.15"/><circle cx="721" cy="401" r="1.4" opacity="0.31"/><circle cx="429" cy="5" r="1.4" opacity="0.42"/><circle cx="1224" cy="126" r="0.6" opacity="0.63"/><circle cx="59" cy="93" r="0.5" opacity="0.75"/><circle cx="1149" cy="242" r="0.6" opacity="0.32" class="tw" style="animation-delay:-4.0s"/><circle cx="750" cy="48" r="0.5" opacity="0.5" class="tw" style="animation-delay:-3.9s"/><circle cx="1349" cy="25" r="0.6" opacity="0.56"/><circle cx="1451" cy="77" r="0.6" opacity="0.79"/><circle cx="789" cy="371" r="0.6" opacity="0.32"/><circle cx="1499" cy="5" r="1.4" opacity="0.58" class="tw" style="animation-delay:-3.8s"/><circle cx="1243" cy="77" r="0.7" opacity="0.65" class="tw" style="animation-delay:-2.5s"/><circle cx="969" cy="286" r="0.6" opacity="0.53"/><circle cx="506" cy="54" r="0.5" opacity="0.64"/><circle cx="1442" cy="140" r="0.7" opacity="0.57"/><circle cx="1138" cy="560" r="1.4" opacity="0.08"/><circle cx="1064" cy="542" r="0.6" opacity="0.11" class="tw" style="animation-delay:-4.7s"/><circle cx="465" cy="311" r="0.5" opacity="0.37"/><circle cx="726" cy="21" r="0.9" opacity="0.7"/><circle cx="1381" cy="547" r="0.8" opacity="0.07"/><circle cx="694" cy="237" r="0.9" opacity="0.44"/><circle cx="1032" cy="422" r="1.2" opacity="0.24"/><circle cx="330" cy="1" r="1.4" opacity="0.69"/><circle cx="744" cy="9" r="1.2" opacity="0.47" class="tw" style="animation-delay:-3.2s"/><circle cx="1398" cy="98" r="0.5" opacity="0.57"/><circle cx="870" cy="515" r="1.4" opacity="0.17"/><circle cx="835" cy="254" r="0.6" opacity="0.26"/><circle cx="280" cy="516" r="0.5" opacity="0.08"/><circle cx="1215" cy="71" r="0.8" opacity="0.79"/><circle cx="1374" cy="4" r="0.8" opacity="0.79"/><circle cx="1192" cy="56" r="0.9" opacity="0.47"/><circle cx="46" cy="467" r="0.7" opacity="0.15"/><circle cx="1364" cy="14" r="0.9" opacity="0.39"/><circle cx="1428" cy="83" r="0.9" opacity="0.6"/><circle cx="486" cy="235" r="0.9" opacity="0.53"/><circle cx="356" cy="66" r="1.2" opacity="0.61"/><circle cx="644" cy="74" r="0.5" opacity="0.81"/><circle cx="208" cy="164" r="1.0" opacity="0.69"/><circle cx="450" cy="175" r="0.5" opacity="0.56"/><circle cx="1360" cy="164" r="0.8" opacity="0.68"/><circle cx="766" cy="179" r="0.7" opacity="0.6"/><circle cx="996" cy="39" r="0.9" opacity="0.37"/><circle cx="1040" cy="512" r="0.6" opacity="0.14"/><circle cx="1318" cy="43" r="1.0" opacity="0.71"/><circle cx="940" cy="128" r="1.4" opacity="0.73"/><circle cx="530" cy="40" r="0.9" opacity="0.42" class="tw" style="animation-delay:-1.2s"/><circle cx="249" cy="143" r="1.4" opacity="0.36"/><circle cx="1255" cy="173" r="0.5" opacity="0.5"/><circle cx="466" cy="184" r="0.5" opacity="0.47"/><circle cx="260" cy="10" r="0.5" opacity="0.34"/><circle cx="61" cy="271" r="0.9" opacity="0.35"/><circle cx="1057" cy="42" r="1.4" opacity="0.43"/><circle cx="473" cy="43" r="0.7" opacity="0.8"/><circle cx="727" cy="338" r="0.5" opacity="0.33"/><circle cx="785" cy="545" r="1.0" opacity="0.1"/><circle cx="1459" cy="184" r="0.5" opacity="0.27"/><circle cx="1069" cy="219" r="1.0" opacity="0.4"/><circle cx="1048" cy="26" r="0.5" opacity="0.59"/><circle cx="1328" cy="138" r="0.9" opacity="0.42"/><circle cx="383" cy="342" r="0.9" opacity="0.42"/><circle cx="1274" cy="37" r="0.7" opacity="0.58"/><circle cx="550" cy="14" r="0.8" opacity="0.84"/><circle cx="506" cy="76" r="1.4" opacity="0.53"/><circle cx="1271" cy="51" r="0.6" opacity="0.6"/><circle cx="766" cy="230" r="0.9" opacity="0.3" class="tw" style="animation-delay:-2.0s"/><circle cx="1033" cy="86" r="0.9" opacity="0.55"/><circle cx="883" cy="215" r="0.7" opacity="0.27"/><circle cx="1149" cy="121" r="0.8" opacity="0.42"/><circle cx="1312" cy="3" r="1.4" opacity="0.89"/><circle cx="982" cy="0" r="1.4" opacity="0.88"/><circle cx="1076" cy="45" r="1.4" opacity="0.35"/><circle cx="81" cy="540" r="0.7" opacity="0.05"/><circle cx="1451" cy="46" r="1.0" opacity="0.83"/><circle cx="1244" cy="147" r="0.9" opacity="0.5"/><circle cx="924" cy="3" r="0.9" opacity="0.83"/><circle cx="1569" cy="456" r="1.2" opacity="0.12"/><circle cx="36" cy="215" r="0.7" opacity="0.35"/><circle cx="1593" cy="165" r="0.6" opacity="0.27"/><circle cx="169" cy="442" r="0.7" opacity="0.25"/><circle cx="224" cy="0" r="0.9" opacity="0.56"/><circle cx="748" cy="151" r="1.0" opacity="0.74"/><circle cx="787" cy="12" r="0.7" opacity="0.58"/><circle cx="1192" cy="154" r="0.9" opacity="0.68"/><circle cx="825" cy="72" r="1.4" opacity="0.4"/><circle cx="1422" cy="378" r="0.5" opacity="0.34"/><circle cx="608" cy="94" r="0.5" opacity="0.79" class="tw" style="animation-delay:-3.2s"/><circle cx="914" cy="1" r="0.5" opacity="0.5"/><circle cx="663" cy="42" r="1.0" opacity="0.84"/><circle cx="1499" cy="333" r="0.5" opacity="0.32"/><circle cx="1174" cy="374" r="1.4" opacity="0.23"/><circle cx="1280" cy="192" r="1.2" opacity="0.6"/><circle cx="1270" cy="19" r="0.7" opacity="0.65"/><circle cx="721" cy="115" r="0.7" opacity="0.35"/></svg>
+<div class="haze" aria-hidden="true"></div>
+<div class="sol" aria-hidden="true"></div>
+<span class="lucero" aria-hidden="true"></span>
+<button class="lucero-btn" id="lucero" type="button" aria-label="Boca Juniors, el más grande de América"></button>
+<div class="ground" aria-hidden="true"></div>
+<div id="luz" aria-hidden="true"></div>
+
+<main class="mid">
+  <span class="av" title="Sole"><span class="pic" id="pic"></span><span class="dot" id="dot" hidden></span></span>
+  <h1 class="name">Sole</h1>
+  <p class="id">id 1551634877</p>
+</main>
+
+<p class="frase" id="frase" aria-live="polite"></p>
+<canvas id="fx" aria-hidden="true"></canvas>
+<p class="sub2" id="sub2" aria-hidden="true">el más grande de América</p>
+<canvas id="trail" aria-hidden="true"></canvas>
+
+<div class="np" id="np" hidden>
+  <span class="disc" id="disc" aria-hidden="true"></span>
+  <span class="what" id="what">escuchando</span>
+  <span class="song" id="song"></span>
+  <span class="bar" aria-hidden="true"><i id="pg"></i></span>
+</div>
+
+<script>
+// ---------- ajustes ----------
+const XAT_USER = 'eseedesoledad';
+const DISCORD_ID = '1155231460006035496';   // su ID de Discord (para mostrar lo que suena en Spotify con Lanyard)
+
+const Q = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// ---------- luz dorada del cursor (solo con mouse) ----------
+if (matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  const L = $('luz'); let x = innerWidth / 2, y = innerHeight / 2, lx = x, ly = y, raf = 0;
+  const loop = () => { lx += (x - lx) * .12; ly += (y - ly) * .12; L.style.transform = `translate(${lx}px,${ly}px)`; raf = Math.abs(x - lx) + Math.abs(y - ly) > .5 ? requestAnimationFrame(loop) : 0; };
+  addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; document.body.classList.add('cur'); if (!raf) raf = requestAnimationFrame(loop); }, { passive: true });
+  document.addEventListener('pointerleave', () => document.body.classList.remove('cur'));
+}
+
+// ---------- la frase en el cielo ----------
+const FRASE = ['Boca Juniors', 'el más grande de América'];
+let fraseT = 0, fraseBusy = false;
+const REDUCE = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function decirFrase() {
+  if (fraseBusy) return; fraseBusy = true;
+  if (!REDUCE) { celebrar(); return; }
+  const f = $('frase');
+  f.innerHTML = `<span class="big">${[...FRASE[0]].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('')}</span><span class="small">${esc(FRASE[1])}</span>`;
+  f.className = 'frase'; void f.offsetWidth;
+  document.body.classList.add('frase-on'); f.classList.add('on');
+  clearTimeout(fraseT);
+  fraseT = setTimeout(() => {
+    f.classList.add('out'); document.body.classList.remove('frase-on');
+    fraseT = setTimeout(() => { f.className = 'frase'; f.innerHTML = ''; fraseBusy = false; }, 1500);
+  }, 4600);
+}
+
+// ---------- celebración: fuegos artificiales que forman la frase y se vuelven humo ----------
+const FX = $('fx'), fx = FX.getContext('2d');
+let fxW = 0, fxH = 0;
+function fxSize() { const d = Math.min(2, devicePixelRatio || 1); fxW = innerWidth; fxH = innerHeight; FX.width = fxW * d; FX.height = fxH * d; fx.setTransform(d, 0, 0, d, 0, 0); }
+fxSize(); addEventListener('resize', fxSize);
+function sprite(rgb, soft) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  if (soft) { gr.addColorStop(0, `rgba(${rgb},.55)`); gr.addColorStop(.5, `rgba(${rgb},.22)`); gr.addColorStop(1, `rgba(${rgb},0)`); }
+  else { gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(.18, `rgba(${rgb},.9)`); gr.addColorStop(.45, `rgba(${rgb},.25)`); gr.addColorStop(1, `rgba(${rgb},0)`); }
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c;
+}
+const SPR = { oro: sprite('255,210,95'), claro: sprite('255,240,195'), blanco: sprite('255,255,255'), azul: sprite('125,170,255'), humo: sprite('185,195,225', true) };
+const COLS = ['oro', 'oro', 'oro', 'oro', 'claro', 'claro', 'blanco', 'azul', 'azul'];
+const rnd = (a, b) => a + Math.random() * (b - a);
+function textPoints(text, px, cx, cy, max) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), font = `italic 500 ${px}px "Bodoni Moda", Didot, Georgia, serif`;
+  g.font = font; const w = Math.ceil(g.measureText(text).width) + 24, h = Math.ceil(px * 1.35);
+  c.width = w; c.height = h; g.font = font; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(text, 12, h / 2);
+  const d = g.getImageData(0, 0, w, h).data, st = Math.max(3, Math.round(px / 26)), pts = [];
+  for (let y = 0; y < h; y += st) for (let x = 0; x < w; x += st) if (d[(y * w + x) * 4 + 3] > 130) pts.push([cx - w / 2 + x + rnd(-.3, .3) * st, cy - h / 2 + y + rnd(-.3, .3) * st]);
+  for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
+  return { pts: pts.slice(0, max), w, h };
+}
+async function celebrar() {
+  try { await document.fonts.load('italic 500 100px "Bodoni Moda"'); } catch (e) { }
+  const W = fxW, H = fxH, small = W <= 640;
+  const px = Math.min(W * (small ? .135 : .09), 128), cy = H * (small ? .3 : .36), hz = H * (small ? .73 : .75);
+  const { pts, w } = textPoints(FRASE[0], px, W / 2, cy, small ? 700 : 1300);
+  $('sub2').style.top = (cy + px * .62) + 'px';
+  document.body.classList.add('frase-on');
+  const left = W / 2 - w / 2, now0 = performance.now();
+  // tres cohetes desde el resplandor, cada uno forma un tercio de la frase
+  const groups = [[], [], []];
+  for (const p of pts) groups[Math.min(2, Math.floor((p[0] - left) / (w / 3)))].push(p);
+  const rockets = [0, 1, 2].map(i => ({ x0: W * (small ? [.22, .5, .78][i] : [.3, .5, .7][i]), y0: hz, bx: left + w * (i * 2 + 1) / 6 + rnd(-20, 20), by: cy + rnd(-24, 24), t0: .12 * i, dur: .7, done: false, trail: [], g: groups[i] }));
+  const parts = [], smoke = [];
+  const burst = (x, y, n, free) => { for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), v = rnd(free ? 60 : 120, free ? 260 : 420); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, born: (performance.now() - now0) / 1000, spr: SPR[COLS[Math.floor(Math.random() * COLS.length)]], s: rnd(.045, .08) * px, ph: rnd(0, 6.28), free, tx: 0, ty: 0 }); } };
+  let side1 = false, side2 = false, diss = false, subOn = false, back = false;
+  const T_DISS = 5.4, T_END = 7.8;
+  let last = now0;
+  const frame = () => {
+    const nowT = performance.now(), t = (nowT - now0) / 1000, dt = Math.min(.05, (nowT - last) / 1000); last = nowT;
+    fx.clearRect(0, 0, W, H);
+    fx.globalCompositeOperation = 'lighter';
+    for (const r of rockets) {
+      if (r.done || t < r.t0) continue;
+      const k = Math.min(1, (t - r.t0) / r.dur), e = 1 - Math.pow(1 - k, 3);
+      const x = r.x0 + (r.bx - r.x0) * e + Math.sin(k * 9) * 3, y = r.y0 + (r.by - r.y0) * e;
+      r.trail.push([x, y]); if (r.trail.length > 12) r.trail.shift();
+      r.trail.forEach(([a, b], i) => { fx.globalAlpha = (i + 1) / r.trail.length * .7; fx.drawImage(SPR.oro, a - 5, b - 5, 10, 10); });
+      fx.globalAlpha = 1; fx.drawImage(SPR.claro, x - 9, y - 9, 18, 18);
+      if (k >= 1) {
+        r.done = true; const start = parts.length; burst(r.bx, r.by, r.g.length, false);
+        r.g.forEach((p, i) => { parts[start + i].tx = p[0]; parts[start + i].ty = p[1]; });
+        burst(r.bx, r.by, 26, true);
+      }
+    }
+    if (!side1 && t > 2.2) { side1 = true; burst(W * (small ? .2 : .16), H * (small ? .14 : .18), small ? 50 : 80, true); }
+    if (!side2 && t > 2.75) { side2 = true; burst(W * (small ? .8 : .84), H * (small ? .17 : .22), small ? 50 : 80, true); }
+    if (!subOn && t > 2.1) { subOn = true; $('sub2').classList.add('on'); }
+    if (!diss && t > T_DISS) {
+      diss = true; $('sub2').classList.remove('on');
+      parts.forEach((p, i) => { if (!p.free) { p.dvx = rnd(-18, 18); p.dvy = rnd(-55, -18); if (i % 5 === 0) smoke.push({ x: p.x, y: p.y, vx: rnd(-12, 12), vy: rnd(-30, -10), r: rnd(.15, .33) * px, born: t, life: rnd(1.8, 2.8) }); } });
+    }
+    if (!back && t > T_DISS + .8) { back = true; document.body.classList.remove('frase-on'); }
+    for (const p of parts) {
+      const age = t - p.born; let a = 1, s = p.s;
+      if (p.free) {
+        p.vx *= Math.pow(.25, dt); p.vy *= Math.pow(.25, dt); p.vy += 55 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        a = Math.max(0, 1 - age / 1.5); s *= .85;
+      } else if (!diss) {
+        if (age < .4) { p.vx *= Math.pow(.05, dt); p.vy *= Math.pow(.05, dt); p.x += p.vx * dt; p.y += p.vy * dt; }
+        else { const k = 1 - Math.exp(-6.5 * dt); p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k; }
+        a = age > 1.4 ? .72 + .28 * Math.sin(t * 10 + p.ph) : 1;
+      } else {
+        const q = (t - T_DISS) / 1.7; p.dvx += rnd(-30, 30) * dt; p.x += p.dvx * dt; p.y += p.dvy * dt;
+        a = Math.max(0, 1 - q); s *= 1 + q * .5;
+      }
+      if (a <= 0) continue;
+      fx.globalAlpha = a; fx.drawImage(p.spr, p.x - s, p.y - s, s * 2, s * 2);
+    }
+    fx.globalCompositeOperation = 'source-over';
+    for (const m of smoke) {
+      const q = (t - m.born) / m.life; if (q >= 1) continue;
+      m.x += m.vx * dt; m.y += m.vy * dt; const r = m.r * (1 + q * 1.6);
+      fx.globalAlpha = .42 * Math.sin(Math.PI * Math.min(1, q * 1.4)) * (1 - q); fx.drawImage(SPR.humo, m.x - r, m.y - r, r * 2, r * 2);
+    }
+    fx.globalAlpha = 1;
+    if (t < T_END) requestAnimationFrame(frame);
+    else { fx.clearRect(0, 0, W, H); fraseBusy = false; }
+  };
+  requestAnimationFrame(frame);
+}
+$('lucero').addEventListener('click', decirFrase);
+$('lucero').addEventListener('mouseenter', decirFrase);
+// tocar el cielo (un toque corto, no un deslizamiento) también la muestra
+let tStart = null, lastTouch = 0;
+addEventListener('touchstart', e => { lastTouch = Date.now(); const p = e.touches[0]; tStart = p ? { x: p.clientX, y: p.clientY, t: Date.now(), el: e.target } : null; }, { passive: true });
+addEventListener('touchend', e => {
+  if (!tStart || e.touches.length) return;
+  const p = e.changedTouches[0], moved = Math.hypot(p.clientX - tStart.x, p.clientY - tStart.y);
+  if (moved < 12 && Date.now() - tStart.t < 350 && !tStart.el.closest('a,button,.np')) decirFrase();
+  tStart = null;
+}, { passive: true });
+addEventListener('click', e => { if (Date.now() - lastTouch < 800) return; if (!e.target.closest('a,button,.np,.av')) decirFrase(); });
+
+// ---------- estela de luz dorada al deslizar el dedo (curva suave, sin quiebres) ----------
+if (!REDUCE) {
+  const cv = $('trail'), cx = cv.getContext('2d');
+  let W = 0, H = 0, pts = [], sparks = [], raf = 0, stroke = 0;
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
+  size(); addEventListener('resize', size);
+  const LIFE = 700;
+  // punto de una curva Catmull-Rom entre p1 y p2
+  const cr = (p0, p1, p2, p3, u) => {
+    const u2 = u * u, u3 = u2 * u;
+    const f = (a, b, c, d) => .5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
+    return [f(p0.x, p1.x, p2.x, p3.x), f(p0.y, p1.y, p2.y, p3.y), p1.t + (p2.t - p1.t) * u];
+  };
+  function frame() {
+    const now = performance.now();
+    pts = pts.filter(p => now - p.t < LIFE);
+    sparks = sparks.filter(s => now - s.t < s.life);
+    cx.clearRect(0, 0, W, H);
+    cx.globalCompositeOperation = 'lighter';
+    // muestras parejas a lo largo de la curva: el trazo queda continuo y se afina hacia la cola
+    const n = pts.length;
+    for (let i = 0; i < n - 1; i++) {
+      const p1 = pts[i], p2 = pts[i + 1];
+      if (p1.s !== p2.s) continue;   // cada deslizamiento es su propio trazo
+      const a = pts[i - 1], d = pts[i + 2], p0 = a && a.s === p1.s ? a : p1, p3 = d && d.s === p2.s ? d : p2;
+      const steps = Math.max(1, Math.ceil(Math.hypot(p2.x - p1.x, p2.y - p1.y) / 1.6));
+      for (let s = 0; s < steps; s++) {
+        const [x, y, tt] = cr(p0, p1, p2, p3, s / steps), k = Math.max(0, 1 - (now - tt) / LIFE);
+        if (k <= 0) continue;
+        const g = 4 + 16 * k;
+        cx.globalAlpha = .05 * k; cx.drawImage(SPR.oro, x - g, y - g, g * 2, g * 2);
+        const c = 1 + 3.2 * k;
+        cx.globalAlpha = .22 * k; cx.drawImage(SPR.claro, x - c, y - c, c * 2, c * 2);
+      }
+    }
+    if (n) { const h = pts[n - 1], k = 1 - (now - h.t) / LIFE; cx.globalAlpha = .9 * k; cx.drawImage(SPR.claro, h.x - 7, h.y - 7, 14, 14); }
+    for (const s of sparks) {
+      const k = 1 - (now - s.t) / s.life, dt = (now - s.t) / 1000;
+      const x = s.x + s.vx * dt, y = s.y + s.vy * dt + 30 * dt * dt, r = 1.2 + 2.2 * k;
+      cx.globalAlpha = .85 * k; cx.drawImage(SPR.claro, x - r, y - r, r * 2, r * 2);
+    }
+    cx.globalAlpha = 1;
+    raf = pts.length || sparks.length ? requestAnimationFrame(frame) : (cx.clearRect(0, 0, W, H), 0);
+  }
+  function add(x, y) {
+    const now = performance.now(), last = pts[pts.length - 1];
+    if (last && last.s === stroke && Math.hypot(x - last.x, y - last.y) < 2) return;
+    pts.push({ x, y, t: now, s: stroke });
+    if (Math.random() < .3) sparks.push({ x, y, t: now, life: 450 + Math.random() * 450, vx: (Math.random() - .5) * 50, vy: (Math.random() - .5) * 50 });
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  addEventListener('touchstart', e => { stroke++; for (const p of e.changedTouches) add(p.clientX, p.clientY); }, { passive: true });
+  addEventListener('touchmove', e => { for (const p of e.changedTouches) add(p.clientX, p.clientY); }, { passive: true });
+}
+
+// ---------- foto desde su perfil de xat ----------
+fetch('https://xat.com/web_gear/chat/profile2.php?n=' + encodeURIComponent(XAT_USER), { cache: 'no-store' })
+  .then(r => r.json()).then(j => {
+    const m = (j && ((j.Err && j.Err.Media) || j.Media)) || {};
+    const av = String(m.avatar || '').split('#')[0];
+    if (/^https:\/\//.test(av)) {
+      const im = new Image();
+      im.onload = () => { $('pic').style.backgroundImage = `url("${av.replace(/"/g, '')}")`; };
+      im.src = av;
+    }
+  }).catch(() => { });
+
+// ---------- en línea en xat ----------
+async function xatStatus() {
+  if (document.visibilityState !== 'visible') return;
+  try {
+    const j = await fetch('https://illuxat.com/api/online/' + encodeURIComponent(XAT_USER), { cache: 'no-store' }).then(r => r.json());
+    const on = String(j && j.data && j.data.status).toLowerCase() === 'online';
+    $('dot').hidden = false; $('dot').dataset.s = on ? 'online' : 'offline'; $('dot').title = on ? 'En línea en xat' : 'Desconectada de xat';
+  } catch (e) { }
+}
+xatStatus(); setInterval(xatStatus, 30000);
+document.addEventListener('visibilitychange', xatStatus);
+
+// ---------- lo que suena en Spotify (Discord + Lanyard) ----------
+const discord = (Q.get('discord') || DISCORD_ID).replace(/\D/g, '');
+let sp = null;
+function paint() {
+  const np = $('np');
+  if (!sp) { np.classList.remove('on'); $('what').textContent = 'nada sonando ahora'; $('song').textContent = ''; $('disc').style.removeProperty('--art'); return; }
+  np.classList.add('on');
+  $('what').textContent = 'escuchando';
+  const artist = String(sp.artist || '').split(';').map(s => s.trim()).filter(Boolean).join(', ');
+  const url = /^[A-Za-z0-9]{10,40}$/.test(sp.track_id || '') ? `https://open.spotify.com/track/${sp.track_id}` : '';
+  const txt = `${esc(sp.song)}${artist ? ` <small>— ${esc(artist)}</small>` : ''}`;
+  $('song').innerHTML = url ? `<a href="${url}" target="_blank" rel="noopener">${txt}</a>` : txt;
+  $('song').title = `${sp.song || ''}${artist ? ' — ' + artist : ''}`;
+  if (/^https:\/\//.test(sp.album_art_url || '')) $('disc').style.setProperty('--art', `url("${sp.album_art_url.replace(/"/g, '')}")`);
+  tick();
+}
+function tick() {
+  if (!sp || !sp.timestamps) return;
+  const { start, end } = sp.timestamps, dur = end - start;
+  if (dur > 0) $('pg').style.width = (Math.min(dur, Date.now() - start) / dur * 100).toFixed(1) + '%';
+}
+function apply(d) {
+  if (!d || !('listening_to_spotify' in d)) return;   // aún no está en Lanyard: no se muestra nada
+  $('np').hidden = false;
+  sp = d.listening_to_spotify && d.spotify ? d.spotify : null;
+  paint();
+}
+async function poll() {
+  if (document.visibilityState !== 'visible') return;
+  try {
+    const j = await fetch(`https://api.lanyard.rest/v1/users/${discord}`, { cache: 'no-store' }).then(r => r.json());
+    if (j && j.success) apply(j.data);
+  } catch (e) { }
+}
+// conexión en vivo: Lanyard avisa apenas cambia la canción
+let ws = null, hb = 0, retry = 0;
+function live() {
+  try { ws = new WebSocket('wss://api.lanyard.rest/socket'); } catch (e) { return; }
+  ws.onmessage = e => {
+    let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+    if (m.op === 1 && m.d) {
+      clearInterval(hb);
+      hb = setInterval(() => { if (ws && ws.readyState === 1) ws.send('{"op":3}'); }, m.d.heartbeat_interval || 30000);
+      ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: discord } }));
+    } else if (m.op === 0 && (m.t === 'INIT_STATE' || m.t === 'PRESENCE_UPDATE')) { retry = 0; apply(m.d); }
+  };
+  ws.onclose = () => { clearInterval(hb); ws = null; setTimeout(live, Math.min(30000, 2000 * 2 ** retry++)); };
+}
+if (discord) {
+  poll(); live();
+  setInterval(poll, 60000); setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', poll);
+}
+</script>
+</body>
+</html>
