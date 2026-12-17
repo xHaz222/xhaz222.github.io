@@ -259,18 +259,37 @@ function tick() {
   const { start, end } = sp.timestamps, dur = end - start;
   if (dur > 0) $('pg').style.width = (Math.min(dur, Date.now() - start) / dur * 100).toFixed(1) + '%';
 }
+// aplica lo que manda Lanyard
+function apply(d) {
+  if (!d) return;
+  $('np').hidden = false;
+  sp = d.listening_to_spotify && d.spotify ? d.spotify : null;
+  paint();
+}
 async function poll() {
   if (document.visibilityState !== 'visible') return;
   try {
     const j = await fetch(`https://api.lanyard.rest/v1/users/${discord}`, { cache: 'no-store' }).then(r => r.json());
-    if (!j || !j.success) return;
-    $('np').hidden = false;
-    sp = j.data && j.data.listening_to_spotify && j.data.spotify ? j.data.spotify : null;
-    paint();
+    if (j && j.success) apply(j.data);
   } catch (e) { }
 }
+// conexión en vivo: Lanyard avisa apenas cambia la canción, sin esperar
+let ws = null, hb = 0, retry = 0;
+function live() {
+  try { ws = new WebSocket('wss://api.lanyard.rest/socket'); } catch (e) { return; }
+  ws.onmessage = e => {
+    let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+    if (m.op === 1 && m.d) {
+      clearInterval(hb);
+      hb = setInterval(() => { if (ws && ws.readyState === 1) ws.send('{"op":3}'); }, m.d.heartbeat_interval || 30000);
+      ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: discord } }));
+    } else if (m.op === 0 && (m.t === 'INIT_STATE' || m.t === 'PRESENCE_UPDATE')) { retry = 0; apply(m.d); }
+  };
+  ws.onclose = () => { clearInterval(hb); ws = null; setTimeout(live, Math.min(30000, 2000 * 2 ** retry++)); };
+}
 if (discord) {
-  poll(); setInterval(poll, 15000); setInterval(tick, 1000);
+  poll(); live();
+  setInterval(poll, 60000); setInterval(tick, 1000);
   document.addEventListener('visibilitychange', poll);
 }
 </script>
